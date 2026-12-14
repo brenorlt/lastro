@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Providers } from "@/app/providers";
 import { AppShell } from "@/components/layout/app-shell";
 import { SessionGate } from "@/features/auth/components/session-gate";
-import { BillingGate } from "@/features/billing/components/billing-gate";
+import { BillingGate, PaidRouteGate } from "@/features/billing/components/billing-gate";
 
 // Área privada: nunca indexada. proxy.ts filtra sem sessão; o JwtAuthGuard/SubscriptionGuard
 // da API são a barreira real — SessionGate e BillingGate aqui são só UX.
@@ -14,7 +14,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <Providers>
       <SessionGate>
         <BillingGate>
-          <AppShell>{children}</AppShell>
+          <AppShell>
+            <PaidRouteGate>{children}</PaidRouteGate>
+          </AppShell>
         </BillingGate>
       </SessionGate>
     </Providers>

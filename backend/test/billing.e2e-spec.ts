@@ -8,7 +8,9 @@ import { createTestApp, type TestContext } from './support/test-app.js';
 
 interface BillingStatusBody {
   data: {
-    status: 'TRIALING' | 'ACTIVE' | 'BLOCKED' | 'CANCELLED';
+    status: 'TRIALING' | 'ACTIVE' | 'FREE' | 'BLOCKED' | 'CANCELLED';
+    plan: 'MONTHLY' | 'ANNUAL' | null;
+    annualPrice: string;
     trialEndsAt: string | null;
     currentPeriodEnd: string | null;
     cancelAtPeriodEnd: boolean;
@@ -33,7 +35,7 @@ describe('Billing (e2e)', () => {
     await ctx.cleanup();
   });
 
-  it('cadastro cria a assinatura em trial, e o bloqueio por trial vencido corta o acesso', async () => {
+  it('cadastro cria a assinatura em trial; trial vencido cai no plano Grátis, sem bloqueio', async () => {
     const s = await registerAndLogin(ctx, 'billing');
 
     const status = (await s.client.get('/api/billing/status').expect(200))
@@ -51,14 +53,28 @@ describe('Billing (e2e)', () => {
     });
     await ctx.app.get(SubscriptionExpiryJobService).run();
 
-    const blockedStatus = (await s.client.get('/api/billing/status').expect(200))
+    const freeStatus = (await s.client.get('/api/billing/status').expect(200))
       .body as BillingStatusBody;
-    expect(blockedStatus.data.status).toBe('BLOCKED');
+    expect(freeStatus.data.status).toBe('FREE');
+    expect(freeStatus.data.plan).toBeNull();
+    expect(freeStatus.data.annualPrice).toBe('175.00');
 
-    // Rota comum agora bloqueada com 402 SUBSCRIPTION_REQUIRED...
+    // Rota comum continua liberada no Grátis...
+    await s.client.get('/api/accounts').expect(200);
+    await s.client.get('/api/dashboard').expect(200);
+    // ...mas as rotas do plano pago respondem 403 PLAN_REQUIRED.
+    for (const path of ['/api/budgets', '/api/planning/baseline', '/api/investments']) {
+      const res = (await s.client.get(path).expect(403)).body as ErrorBody;
+      expect(res.code).toBe('PLAN_REQUIRED');
+    }
+
+    // BLOCKED agora é só fraude/estorno (admin): aí corta tudo com 402.
+    await ctx.prisma.subscription.update({
+      where: { userId: s.userId },
+      data: { status: 'BLOCKED' },
+    });
     const blocked = (await s.client.get('/api/accounts').expect(402)).body as ErrorBody;
     expect(blocked.code).toBe('SUBSCRIPTION_REQUIRED');
-
     // ...mas cobrança e conta continuam acessíveis.
     await s.client.get('/api/billing/status').expect(200);
     await s.client.get('/api/auth/me').expect(200);
@@ -82,21 +98,23 @@ describe('Billing (e2e)', () => {
     customerId: string;
     externalId: string | null;
     cancelledDueTo?: string;
+    amount?: number;
   }) {
+    const amount = input.amount ?? 2500;
     return {
       subscription: {
         id: input.subsId,
-        amount: 2500,
+        amount,
         method: 'CARD',
         status: input.cancelledDueTo ? 'CANCELLED' : 'ACTIVE',
         cancelledDueTo: input.cancelledDueTo ?? null,
       },
       customer: { id: input.customerId },
-      payment: { id: input.chargeId, externalId: null, amount: 2500, methods: ['CARD'] },
+      payment: { id: input.chargeId, externalId: null, amount, methods: ['CARD'] },
       checkout: {
         id: `bill_${randomUUID()}`,
         externalId: input.externalId,
-        amount: 2500,
+        amount,
         frequency: 'SUBSCRIPTION',
         methods: ['CARD'],
         customerId: input.customerId,
@@ -104,7 +122,7 @@ describe('Billing (e2e)', () => {
     };
   }
 
-  it('recorrência no cartão: ativa, renova, sobrevive ao job e bloqueia ao esgotar retentativas', async () => {
+  it('recorrência no cartão: ativa, renova, sobrevive ao job e cai no Grátis ao esgotar retentativas', async () => {
     const s = await registerAndLogin(ctx, 'billing-subs');
     const customerId = `cust_${randomUUID()}`;
     const subsId = `subs_${randomUUID()}`;
@@ -170,7 +188,7 @@ describe('Billing (e2e)', () => {
       }),
     );
     status = (await s.client.get('/api/billing/status').expect(200)).body as BillingStatusBody;
-    expect(status.data.status).toBe('BLOCKED');
+    expect(status.data.status).toBe('FREE');
     expect(status.data.hasRecurringSubscription).toBe(false);
   });
 
@@ -188,7 +206,7 @@ describe('Billing (e2e)', () => {
     await ctx.app.get(SubscriptionExpiryJobService).run();
     const status = (await s.client.get('/api/billing/status').expect(200))
       .body as BillingStatusBody;
-    expect(status.data.status).toBe('BLOCKED');
+    expect(status.data.status).toBe('FREE');
   });
 
   it('cartão avulso pago via checkout.completed libera 30 dias', async () => {
@@ -208,5 +226,87 @@ describe('Billing (e2e)', () => {
     expect(status.data.hasRecurringSubscription).toBe(false);
     const payment = await ctx.prisma.payment.findFirstOrThrow({ where: { userId: s.userId } });
     expect(payment.method).toBe('CARD');
+  });
+
+  it('Pix anual pago libera 12 meses e grava o plano ANNUAL', async () => {
+    const s = await registerAndLogin(ctx, 'billing-annual-pix');
+    const before = Date.now();
+    await sendWebhook('transparent.completed', {
+      transparent: {
+        id: `pix_char_${randomUUID()}`,
+        externalId: `${s.userId}:annual`,
+        amount: 17500,
+        methods: ['PIX'],
+      },
+    });
+    const status = (await s.client.get('/api/billing/status').expect(200))
+      .body as BillingStatusBody;
+    expect(status.data.status).toBe('ACTIVE');
+    expect(status.data.plan).toBe('ANNUAL');
+    const days = (new Date(status.data.currentPeriodEnd!).getTime() - before) / DAY_MS;
+    expect(days).toBeGreaterThanOrEqual(364);
+    expect(days).toBeLessThanOrEqual(367);
+    const payment = await ctx.prisma.payment.findFirstOrThrow({ where: { userId: s.userId } });
+    expect(payment.plan).toBe('ANNUAL');
+    expect(payment.amount.toFixed(2)).toBe('175.00');
+
+    // Plano anual vencido também cai no Grátis.
+    await ctx.prisma.subscription.update({
+      where: { userId: s.userId },
+      data: { currentPeriodEnd: new Date(Date.now() - 1000) },
+    });
+    await ctx.app.get(SubscriptionExpiryJobService).run();
+    const after = (await s.client.get('/api/billing/status').expect(200)).body as BillingStatusBody;
+    expect(after.data.status).toBe('FREE');
+    expect(after.data.plan).toBeNull();
+  });
+
+  it('recorrência anual no cartão: 12 meses na adesão e na renovação (externalId null)', async () => {
+    const s = await registerAndLogin(ctx, 'billing-annual-subs');
+    const customerId = `cust_${randomUUID()}`;
+    const subsId = `subs_${randomUUID()}`;
+    await ctx.prisma.subscription.update({
+      where: { userId: s.userId },
+      data: { abacatepayCustomerId: customerId },
+    });
+    const before = Date.now();
+    await sendWebhook(
+      'subscription.completed',
+      subscriptionEvent({
+        subsId,
+        chargeId: `char_${randomUUID()}`,
+        customerId,
+        externalId: `${s.userId}:annual`,
+        amount: 17500,
+      }),
+    );
+    let status = (await s.client.get('/api/billing/status').expect(200)).body as BillingStatusBody;
+    expect(status.data.plan).toBe('ANNUAL');
+    const firstEnd = new Date(status.data.currentPeriodEnd!).getTime();
+    expect((firstEnd - before) / DAY_MS).toBeGreaterThanOrEqual(364);
+
+    await sendWebhook(
+      'subscription.renewed',
+      subscriptionEvent({
+        subsId,
+        chargeId: `char_${randomUUID()}`,
+        customerId,
+        externalId: null,
+        amount: 17500,
+      }),
+    );
+    status = (await s.client.get('/api/billing/status').expect(200)).body as BillingStatusBody;
+    expect(status.data.plan).toBe('ANNUAL');
+    expect(
+      (new Date(status.data.currentPeriodEnd!).getTime() - firstEnd) / DAY_MS,
+    ).toBeGreaterThanOrEqual(364);
+  });
+
+  it('checkout recusa plano inválido', async () => {
+    const s = await registerAndLogin(ctx, 'billing-bad-plan');
+    const res = (
+      await s.client.post('/api/billing/checkout/pix').send({ plan: 'WEEKLY' }).expect(400)
+    ).body as ErrorBody;
+    expect(res.code).toBe('VALIDATION_ERROR');
   });
 });

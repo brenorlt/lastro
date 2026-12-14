@@ -10,6 +10,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RequiresPaid } from '../../common/decorators/requires-paid.decorator.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import { ApiErrors } from '../../common/swagger/api-responses.decorator.js';
@@ -28,6 +29,7 @@ import { ReportsService } from './reports.service.js';
 
 @ApiTags('reports')
 @ApiBearerAuth()
+@RequiresPaid()
 @Controller('reports')
 export class ReportsController {
   constructor(private readonly reports: ReportsService) {}

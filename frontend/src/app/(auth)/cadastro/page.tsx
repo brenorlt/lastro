@@ -2,12 +2,26 @@ import type { Metadata } from "next";
 import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { RegisterForm } from "@/features/auth/components/register-form";
 
-export const metadata: Metadata = { title: "Criar conta" };
+import { TRIAL_DAYS } from "@/features/marketing/data";
+import { pageMetadata } from "@/features/marketing/page-metadata";
+
+// Única tela de (auth) indexável (o layout é noindex): é o destino de todos os CTAs da landing.
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: "Criar conta",
+    description: `Crie sua conta no Lastro: ${TRIAL_DAYS} dias com tudo liberado, sem cartão de crédito, e depois o plano Grátis se você não assinar. Veja seu patrimônio líquido de verdade: contas, gastos e investimentos numa tela só.`,
+    path: "/cadastro",
+  }),
+  robots: { index: true, follow: true },
+};
 
 export default function RegisterPage() {
   return (
     <>
-      <AuthHeading title="Crie sua conta" description="Em poucos minutos você terá sua primeira visão patrimonial." />
+      <AuthHeading
+        title="Crie sua conta"
+        description={`${TRIAL_DAYS} dias com tudo liberado, sem cartão. Depois, siga no plano Grátis ou assine.`}
+      />
       <RegisterForm />
     </>
   );

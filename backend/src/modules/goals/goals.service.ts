@@ -20,6 +20,7 @@ import {
   toMoneyString,
 } from '../../common/utils/money.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { PlanLimitsService } from '../billing/plan-limits.service.js';
 import type { Goal, GoalContribution, Prisma } from '../../generated/prisma/client.js';
 import type { GoalStatus } from '../../generated/prisma/enums.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -66,6 +67,7 @@ export class GoalsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   async list(
@@ -128,6 +130,7 @@ export class GoalsService {
   }
 
   async create(userId: string, dto: CreateGoalDto): Promise<GoalDto> {
+    await this.planLimits.assertCanCreate(userId, 'goals');
     const today = await this.today(userId);
     if (dto.targetDate && dto.targetDate <= today) throw futureDateError();
     const target = toDecimal(dto.targetAmount);

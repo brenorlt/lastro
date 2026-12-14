@@ -114,6 +114,48 @@ export function rememberSignupCta(location: string) {
   }
 }
 
+/** Lê sem apagar: o sign_up_start usa a origem, o sign_up (no fim do cadastro) consome. */
+function peekSignupCta(): string {
+  try {
+    return window.sessionStorage.getItem(SIGNUP_CTA_KEY) || "direto";
+  } catch {
+    return "direto";
+  }
+}
+
+const SIGNUP_START_KEY = "lastro_signup_started";
+
+/**
+ * Funil: cadastro iniciado. Uma vez por aba: primeiro foco no formulário de /cadastro ou clique
+ * em "Criar conta com Google". Sem nada do que foi digitado.
+ */
+export function trackSignUpStart(method: "password" | "google") {
+  try {
+    if (window.sessionStorage.getItem(SIGNUP_START_KEY)) return;
+    window.sessionStorage.setItem(SIGNUP_START_KEY, "1");
+  } catch {
+    // Armazenamento bloqueado: pode contar mais de uma vez na mesma aba.
+  }
+  track("sign_up_start", { method, cta_location: peekSignupCta() });
+}
+
+const PURCHASE_KEY = "lastro_purchase_period";
+
+/**
+ * Funil: assinatura (evento recomendado "purchase" do GA4). Um por período pago: a chave é o fim
+ * do período, então recarregar a página ou o polling não contam de novo. value é o preço do plano,
+ * não um dado financeiro da pessoa.
+ */
+export function trackPurchaseOnce(periodEnd: string, value: number, plan: "monthly" | "annual" = "monthly") {
+  try {
+    if (window.localStorage.getItem(PURCHASE_KEY) === periodEnd) return;
+    window.localStorage.setItem(PURCHASE_KEY, periodEnd);
+  } catch {
+    // Armazenamento bloqueado: segue sem deduplicar.
+  }
+  track("purchase", { currency: "BRL", value, transaction_id: periodEnd, plan });
+}
+
 function takeSignupCta(): string {
   try {
     const location = window.sessionStorage.getItem(SIGNUP_CTA_KEY);
@@ -146,6 +188,12 @@ const NAMED_ACTIONS: Record<string, { event: string; params?: Record<string, str
   "POST /users/me/onboarding/skip": { event: "onboarding_skip" },
   "POST /billing/checkout/pix": { event: "begin_checkout", params: { payment_type: "pix" } },
   "POST /billing/checkout/boleto": { event: "begin_checkout", params: { payment_type: "boleto" } },
+  "POST /billing/checkout/card": { event: "begin_checkout", params: { payment_type: "card" } },
+  "POST /billing/checkout/subscription": { event: "begin_checkout", params: { payment_type: "card_recurring" } },
+  // Funil: "primeiro dado importado" = primeira ocorrência de import_complete por usuário
+  // (a exploração de funil do GA4 já conta só a primeira vez de cada pessoa).
+  "POST /imports/preview": { event: "import_preview" },
+  "POST /imports": { event: "import_complete" },
 };
 
 /** Chamadas que não são "passos" do usuário. */
@@ -188,11 +236,29 @@ export function actionEventFor(method: string, path: string): { event: string; p
   if (!segments.length) return null;
   const endsWithVerb = method === "POST" && ACTION_VERBS.has(segments.at(-1)!);
   const parts = endsWithVerb ? segments : [...segments, VERB[method as keyof typeof VERB] ?? method.toLowerCase()];
-  return { event: parts.join("_").replace(/[^a-z0-9_]/gi, "_").toLowerCase().slice(0, 40), params: { route } };
+  return {
+    event: parts
+      .join("_")
+      .replace(/[^a-z0-9_]/gi, "_")
+      .toLowerCase()
+      .slice(0, 40),
+    params: { route },
+  };
 }
 
-export function trackApiAction(method: string, path: string) {
+/** Plano escolhido no checkout (corpo `{ plan: "MONTHLY" | "ANNUAL" }`), no formato do GA4. */
+function checkoutPlan(body: unknown): "monthly" | "annual" {
+  const plan = typeof body === "object" && body !== null ? (body as { plan?: unknown }).plan : undefined;
+  return plan === "ANNUAL" ? "annual" : "monthly";
+}
+
+/** `body` só é lido para o plano do checkout; o resto do corpo nunca vai para o GA4. */
+export function trackApiAction(method: string, path: string, body?: unknown) {
   const action = actionEventFor(method, path);
   if (!action) return;
+  if (action.event === "begin_checkout") {
+    track(action.event, { ...action.params, plan: checkoutPlan(body) });
+    return;
+  }
   track(action.event, action.event === "sign_up" ? { ...action.params, cta_location: takeSignupCta() } : action.params);
 }

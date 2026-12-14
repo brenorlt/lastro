@@ -93,7 +93,7 @@ export class AdminController {
   @Post('users/:id/block')
   @IdParam()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Bloqueia o acesso do usuário imediatamente' })
+  @ApiOperation({ summary: 'Suspende o acesso do usuário imediatamente (fraude ou estorno)' })
   @ApiEnvelope(null, { status: 200 })
   @ApiErrors(ErrorCode.FORBIDDEN, ErrorCode.USER_NOT_FOUND)
   async block(@UserId() id: string): Promise<null> {
@@ -104,7 +104,9 @@ export class AdminController {
   @Post('users/:id/unblock')
   @IdParam()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Desbloqueia o usuário (mantém o ciclo vigente ou concede 30 dias)' })
+  @ApiOperation({
+    summary: 'Desbloqueia o usuário (volta ao ciclo pago vigente ou ao plano Grátis)',
+  })
   @ApiEnvelope(null, { status: 200 })
   @ApiErrors(ErrorCode.FORBIDDEN, ErrorCode.USER_NOT_FOUND)
   async unblock(@UserId() id: string): Promise<null> {

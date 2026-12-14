@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RequiresPaid } from '../../common/decorators/requires-paid.decorator.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import { ParseIdPipe } from '../../common/pipes/parse-id.pipe.js';
 import { ApiEnvelope, ApiErrors } from '../../common/swagger/api-responses.decorator.js';
@@ -38,6 +39,7 @@ const WRITE_ERRORS = [
 
 @ApiTags('investments')
 @ApiBearerAuth()
+@RequiresPaid()
 @Controller('investments')
 export class InvestmentsController {
   constructor(private readonly investments: InvestmentsService) {}

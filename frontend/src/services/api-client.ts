@@ -3,6 +3,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import type { ApiSuccess } from "@/types/api";
 import type { AuthPayload } from "@/types/auth";
 import { ApiError, isApiErrorBody } from "./api-error";
+import { notifyPlanError } from "@/stores/plan-gate-store";
 
 /**
  * Base da API. Por padrão "/api": o Next reescreve para o NestJS (next.config.ts),
@@ -111,9 +112,17 @@ async function validToken(): Promise<string | null> {
 const RETRYABLE_AUTH_CODES = new Set(["TOKEN_EXPIRED"]);
 
 async function request<T, M = undefined>(method: Method, path: string, options: RequestOptions = {}) {
-  const result = await requestOnce<T, M>(method, path, options);
-  // Só escritas bem-sucedidas viram evento (parse lança em erro); nomes e rota, nunca o corpo.
-  if (method !== "GET") trackApiAction(method, path);
+  let result: ApiSuccess<T, M>;
+  try {
+    result = await requestOnce<T, M>(method, path, options);
+  } catch (error) {
+    // Limite ou recurso do plano pago: o BillingGate abre o convite para assinar.
+    if (error instanceof ApiError) notifyPlanError(error);
+    throw error;
+  }
+  // Só escritas bem-sucedidas viram evento (parse lança em erro); nomes e rota, nunca o corpo
+  // (exceção: o plano escolhido no checkout).
+  if (method !== "GET") trackApiAction(method, path, options.body);
   return result;
 }
 
@@ -123,7 +132,10 @@ async function requestOnce<T, M>(method: Method, path: string, options: RequestO
   const response = await send(method, path, options, token);
 
   if (useAuth && response.status === 401) {
-    const body: unknown = await response.clone().json().catch(() => null);
+    const body: unknown = await response
+      .clone()
+      .json()
+      .catch(() => null);
     if (isApiErrorBody(body) && RETRYABLE_AUTH_CODES.has(body.code)) {
       const refreshed = await refreshSession();
       if (refreshed) return parse<T, M>(await send(method, path, options, refreshed.accessToken));

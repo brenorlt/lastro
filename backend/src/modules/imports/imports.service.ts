@@ -4,6 +4,7 @@ import { ErrorCode } from '../../common/errors/error-codes.js';
 import { addDays, fromDbDate } from '../../common/utils/date-only.js';
 import { Decimal } from '../../common/utils/money.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { PlanLimitsService } from '../billing/plan-limits.service.js';
 import { CategorySuggesterService } from '../categories/category-suggester.service.js';
 import { TransactionsService } from '../transactions/transactions.service.js';
 import type {
@@ -34,6 +35,7 @@ export class ImportsService {
     private readonly prisma: PrismaService,
     private readonly transactions: TransactionsService,
     private readonly categories: CategorySuggesterService,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   /** Lê o extrato e devolve as linhas classificadas, sem gravar nada. */
@@ -43,6 +45,8 @@ export class ImportsService {
     dto: PreviewImportDto,
   ): Promise<ImportPreviewDto> {
     if (!file?.buffer.length) throw validation('file', 'Envie o arquivo do extrato');
+    // No Grátis, barra já na prévia: não faz sentido revisar um extrato que não vai poder gravar.
+    await this.planLimits.assertCanCreate(userId, 'importsPerMonth');
     const target = await this.resolveTarget(userId, dto);
 
     let parsed: ParsedStatement;
@@ -94,12 +98,26 @@ export class ImportsService {
     };
   }
 
-  commit(userId: string, dto: CommitImportDto): Promise<ImportResultDto> {
-    return this.transactions.importRows(
+  async commit(userId: string, dto: CommitImportDto): Promise<ImportResultDto> {
+    await this.planLimits.assertCanCreate(userId, 'importsPerMonth');
+    const result = await this.transactions.importRows(
       userId,
       { accountId: dto.accountId, creditCardId: dto.creditCardId },
       dto.rows,
     );
+    // Só conta como importação do mês quando gravou algo (reenviar o mesmo extrato não gasta).
+    if (result.created > 0) {
+      await this.prisma.importBatch.create({
+        data: {
+          userId,
+          accountId: dto.accountId ?? null,
+          creditCardId: dto.creditCardId ?? null,
+          created: result.created,
+          skipped: result.skipped,
+        },
+      });
+    }
+    return result;
   }
 
   private async resolveTarget(

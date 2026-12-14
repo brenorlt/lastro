@@ -17,6 +17,8 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 import { useAccounts } from "@/features/accounts/api";
 import { useBudgets } from "@/features/budgets/api";
+import { useBillingStatus } from "@/features/billing/api";
+import { hasFullAccess } from "@/features/billing/plan";
 import { useDashboard, useMarketInsights } from "../api";
 import { useConnections } from "@/features/connect/api";
 import { AttentionCard, attentionItems, ClaudePromo, GettingStarted, MonthSummary, setupProgress, type SetupState } from "./dashboard-panels";
@@ -57,7 +59,10 @@ export function DashboardView() {
   const [month, setMonth] = useState<MonthRef>(currentMonth);
   const query = useDashboard(ym(month));
   const market = useMarketInsights();
-  const budgets = useBudgets(ym(month));
+  // Orçamento é do plano pago: no Grátis o painel nem pede (evita o 403 PLAN_REQUIRED e o modal).
+  const billing = useBillingStatus();
+  const canUseBudgets = hasFullAccess(billing.data?.status);
+  const budgets = useBudgets(ym(month), { enabled: canUseBudgets });
   const accounts = useAccounts("ACTIVE");
   const d = query.data;
   // A cascata só roda quando os dados chegam depois do esqueleto. Voltando ao painel com o cache
@@ -68,7 +73,7 @@ export function DashboardView() {
 
   const budgetList = budgets.data?.data ?? [];
   const setup: SetupState | null =
-    d && accounts.data && budgets.data
+    d && accounts.data && (budgets.data || !canUseBudgets)
       ? {
           hasAccount: accounts.data.data.length > 0,
           hasTransactions: d.recent.length > 0 || d.upcoming.length > 0,

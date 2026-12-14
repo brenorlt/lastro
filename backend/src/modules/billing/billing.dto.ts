@@ -1,11 +1,35 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { Matches } from 'class-validator';
+import { IsIn, IsOptional, Matches } from 'class-validator';
+
+export const BILLING_PLANS = ['MONTHLY', 'ANNUAL'] as const;
+export type BillingPlanValue = (typeof BILLING_PLANS)[number];
+
+export const SUBSCRIPTION_STATUSES = [
+  'TRIALING',
+  'ACTIVE',
+  'FREE',
+  'BLOCKED',
+  'CANCELLED',
+] as const;
+export type SubscriptionStatusValue = (typeof SUBSCRIPTION_STATUSES)[number];
+
+/** Plano escolhido no checkout. Sem `plan`, vale o mensal (compatível com o app antigo). */
+export class CheckoutPlanDto {
+  @ApiPropertyOptional({
+    enum: BILLING_PLANS,
+    default: 'MONTHLY',
+    description: 'MONTHLY: 30 dias por pagamento. ANNUAL: 12 meses por pagamento',
+  })
+  @IsOptional()
+  @IsIn(BILLING_PLANS, { message: 'Plano inválido' })
+  plan?: BillingPlanValue;
+}
 
 const onlyDigits = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.replace(/\D/g, '') : value;
 
-export class CheckoutBoletoDto {
+export class CheckoutBoletoDto extends CheckoutPlanDto {
   @ApiProperty({
     example: '39053344705',
     description: 'CPF ou CNPJ do pagador (só dígitos ou com máscara)',
@@ -15,9 +39,27 @@ export class CheckoutBoletoDto {
   taxId: string;
 }
 
+export class FreeLimitsDto {
+  @ApiProperty({ example: 2 }) accounts: number;
+  @ApiProperty({ example: 1 }) cards: number;
+  @ApiProperty({ example: 1 }) goals: number;
+  @ApiProperty({ example: 1 }) importsPerMonth: number;
+}
+
 export class BillingStatusDto {
-  @ApiProperty({ enum: ['TRIALING', 'ACTIVE', 'BLOCKED', 'CANCELLED'] })
-  status: 'TRIALING' | 'ACTIVE' | 'BLOCKED' | 'CANCELLED';
+  @ApiProperty({
+    enum: SUBSCRIPTION_STATUSES,
+    description:
+      'TRIALING e ACTIVE: tudo liberado. FREE: plano Grátis (limites). BLOCKED: suspenso (fraude ou estorno)',
+  })
+  status: SubscriptionStatusValue;
+
+  @ApiProperty({
+    enum: BILLING_PLANS,
+    nullable: true,
+    description: 'Plano do período pago em vigor (null no teste e no Grátis)',
+  })
+  plan: BillingPlanValue | null;
 
   @ApiProperty({ type: String, nullable: true, format: 'date-time' })
   trialEndsAt: string | null;
@@ -31,8 +73,14 @@ export class BillingStatusDto {
   @ApiProperty({ description: 'Tem assinatura recorrente no cartão ativa (renova sozinha)' })
   hasRecurringSubscription: boolean;
 
-  @ApiProperty({ example: '25.00' })
+  @ApiProperty({ example: '25.00', description: 'Preço do plano Mensal' })
   planPrice: string;
+
+  @ApiProperty({ example: '175.00', description: 'Preço do plano Anual' })
+  annualPrice: string;
+
+  @ApiProperty({ type: () => FreeLimitsDto })
+  freeLimits: FreeLimitsDto;
 }
 
 export class PixCheckoutDto {

@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
+import { PUBLIC_PAGES, SITE_URL } from "@/config/site";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
-
+/** Todas as páginas públicas indexáveis (lista única em config/site.ts). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: `${site}/`, changeFrequency: "monthly", priority: 1 },
-    { url: `${site}/cadastro`, changeFrequency: "yearly", priority: 0.6 },
-    { url: `${site}/termos`, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${site}/privacidade`, changeFrequency: "yearly", priority: 0.2 },
-  ];
+  return PUBLIC_PAGES.map((p) => ({
+    url: p.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${p.path}`,
+    changeFrequency: p.changeFrequency,
+    priority: p.priority,
+  }));
 }

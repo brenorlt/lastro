@@ -23,6 +23,7 @@ import {
   BillingStatusDto,
   BoletoCheckoutDto,
   CheckoutBoletoDto,
+  CheckoutPlanDto,
   HostedCheckoutDto,
   PixCheckoutDto,
 } from './billing.dto.js';
@@ -35,7 +36,7 @@ export class BillingController {
 
   @Get('status')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Status da assinatura do usuário (trial, ativa, bloqueada...)' })
+  @ApiOperation({ summary: 'Status da assinatura do usuário (teste, pago, grátis, suspensa...)' })
   @ApiEnvelope(BillingStatusDto)
   status(@CurrentUser() user: AuthUser): Promise<BillingStatusDto> {
     return this.billing.getStatus(user.id);
@@ -44,41 +45,56 @@ export class BillingController {
   @Post('checkout/pix')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Gera uma cobrança Pix avulsa (30 dias de acesso)' })
+  @ApiOperation({ summary: 'Gera uma cobrança Pix avulsa (30 dias no mensal, 12 meses no anual)' })
   @ApiEnvelope(PixCheckoutDto)
-  checkoutPix(@CurrentUser() user: AuthUser): Promise<PixCheckoutDto> {
-    return this.billing.checkoutPix(user.id);
+  checkoutPix(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CheckoutPlanDto,
+  ): Promise<PixCheckoutDto> {
+    return this.billing.checkoutPix(user.id, dto.plan);
   }
 
   @Post('checkout/boleto')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Gera uma cobrança de boleto avulsa (30 dias de acesso)' })
+  @ApiOperation({
+    summary: 'Gera uma cobrança de boleto avulsa (30 dias no mensal, 12 meses no anual)',
+  })
   @ApiEnvelope(BoletoCheckoutDto)
   checkoutBoleto(
     @CurrentUser() user: AuthUser,
     @Body() dto: CheckoutBoletoDto,
   ): Promise<BoletoCheckoutDto> {
-    return this.billing.checkoutBoleto(user.id, dto.taxId);
+    return this.billing.checkoutBoleto(user.id, dto.taxId, dto.plan);
   }
 
   @Post('checkout/card')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Gera um checkout de cartão avulso (30 dias de acesso)' })
+  @ApiOperation({
+    summary: 'Gera um checkout de cartão avulso (30 dias no mensal, 12 meses no anual)',
+  })
   @ApiEnvelope(HostedCheckoutDto)
-  checkoutCard(@CurrentUser() user: AuthUser): Promise<HostedCheckoutDto> {
-    return this.billing.checkoutCard(user.id);
+  checkoutCard(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CheckoutPlanDto,
+  ): Promise<HostedCheckoutDto> {
+    return this.billing.checkoutCard(user.id, dto.plan);
   }
 
   @Post('checkout/subscription')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Gera um checkout de assinatura mensal recorrente no cartão' })
+  @ApiOperation({
+    summary: 'Gera um checkout de assinatura recorrente no cartão (renova todo mês ou todo ano)',
+  })
   @ApiEnvelope(HostedCheckoutDto)
   @ApiErrors(ErrorCode.CONFLICT)
-  checkoutSubscription(@CurrentUser() user: AuthUser): Promise<HostedCheckoutDto> {
-    return this.billing.checkoutSubscription(user.id);
+  checkoutSubscription(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CheckoutPlanDto,
+  ): Promise<HostedCheckoutDto> {
+    return this.billing.checkoutSubscription(user.id, dto.plan);
   }
 
   @Post('cancel-subscription')

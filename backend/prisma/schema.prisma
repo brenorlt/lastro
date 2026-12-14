@@ -236,10 +236,21 @@ enum SecurityEventType {
 enum SubscriptionStatus {
   TRIALING
   ACTIVE
+  // Plano Grátis: teste ou período pago vencido. Uso limitado, sem bloqueio.
+  FREE
+  // Só fraude ou estorno (manual, pelo admin).
   BLOCKED
   CANCELLED
 
   @@map("subscription_status")
+}
+
+// Plano pago: mensal (30 dias por pagamento) ou anual (12 meses por pagamento).
+enum BillingPlan {
+  MONTHLY
+  ANNUAL
+
+  @@map("billing_plan")
 }
 
 enum BillingPaymentMethod {
@@ -327,6 +338,7 @@ model User {
   liabilityPayments      LiabilityPayment[]
   subscription           Subscription?
   payments               Payment[]
+  importBatches          ImportBatch[]
 
   @@index([deletedAt])
   @@map("users")
@@ -769,6 +781,8 @@ model Subscription {
   abacatepaySubscriptionId String?            @unique @map("abacatepay_subscription_id")
   // true quando o usuário cancelou a recorrência, mas mantém acesso até currentPeriodEnd.
   cancelAtPeriodEnd        Boolean            @default(false) @map("cancel_at_period_end")
+  // Plano do período pago em vigor (null no teste, no Grátis e antes do primeiro pagamento).
+  plan                     BillingPlan?
   // Quando o aviso de "acesso prestes a vencer" foi enviado nesse ciclo — evita reenviar a
   // cada execução horária do job; zerado quando um novo pagamento renova o período.
   expiryNoticeSentAt       DateTime?          @map("expiry_notice_sent_at") @db.Timestamptz(3)
@@ -790,6 +804,7 @@ model Payment {
   method             BillingPaymentMethod
   status             BillingPaymentStatus @default(PENDING)
   amount             Decimal              @db.Decimal(18, 2)
+  plan               BillingPlan          @default(MONTHLY)
   abacatepayChargeId String               @unique @map("abacatepay_charge_id")
   pixQrCode          String?              @map("pix_qr_code")
   pixQrCodeImage     String?              @map("pix_qr_code_image")
@@ -1068,4 +1083,20 @@ model AppToken {
   @@index([connectionId])
   @@index([expiresAt])
   @@map("app_tokens")
+}
+
+// Um registro por importação de extrato confirmada — base do limite mensal do plano Grátis.
+model ImportBatch {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  accountId    String?  @map("account_id") @db.Uuid
+  creditCardId String?  @map("credit_card_id") @db.Uuid
+  created      Int
+  skipped      Int
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("import_batches")
 }

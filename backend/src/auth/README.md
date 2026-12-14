@@ -5,23 +5,23 @@ API é **same-origin** e os cookies são first-party. CORS continua ativo para o
 
 ## Endpoints
 
-| Método | Rota | Auth | Resposta |
-| --- | --- | --- | --- |
-| POST | `/register` | pública, 5/min | 202 `{ message }` sempre (anti-enumeração) |
-| POST | `/verify-email` | pública, 5/min | 200 `{ verified: true }` · 400 `TOKEN_INVALID` |
-| POST | `/resend-verification` | pública, 5/min | 202 `{ message }` sempre |
-| POST | `/login` | pública, 10/min | 200 `AuthPayload` + cookies · 401 `INVALID_CREDENTIALS` · 403 `EMAIL_NOT_VERIFIED` (se `AUTH_REQUIRE_EMAIL_VERIFICATION=true`) · 423 `ACCOUNT_LOCKED` |
-| POST | `/refresh` | cookie + Origin, 30/min | 200 `AuthPayload` + cookies · 401 `UNAUTHORIZED`/`SESSION_REVOKED`/`SESSION_EXPIRED` · 403 `CSRF_REJECTED` |
-| POST | `/logout` | cookie ou bearer | 204 (idempotente) |
-| GET | `/me` | bearer | `UserDto` |
-| POST | `/forgot-password` | pública, 5/min | 202 `{ message }` sempre |
-| POST | `/reset-password` | pública, 5/min | 200 `{ reset: true }` · 400 `TOKEN_INVALID` |
-| PATCH | `/password` | bearer | 200 `{ changed: true }` · 400 `INVALID_PASSWORD` |
-| GET | `/sessions` | bearer | `SessionDto[]` ativas, mais recentes primeiro |
-| DELETE | `/sessions/:id` | bearer | 204 · 404 `NOT_FOUND` (inexistente, já revogada ou de outro usuário) |
-| POST | `/sessions/revoke-others` | bearer | 200 `{ revoked: n }` |
-| GET | `/google` | pública, 20/min | 302 para o Google (ver "Login com Google") |
-| GET | `/google/callback` | cookie `lastro_oauth`, 20/min | 302 para `/onboarding` (`?cadastro=google` se a conta é nova, para o GA), `?next=` ou `/painel` + cookies · 302 `/entrar?erro=…` |
+| Método | Rota                      | Auth                          | Resposta                                                                                                                                              |
+| ------ | ------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/register`               | pública, 5/min                | 202 `{ message }` sempre (anti-enumeração)                                                                                                            |
+| POST   | `/verify-email`           | pública, 5/min                | 200 `{ verified: true }` · 400 `TOKEN_INVALID`                                                                                                        |
+| POST   | `/resend-verification`    | pública, 5/min                | 202 `{ message }` sempre                                                                                                                              |
+| POST   | `/login`                  | pública, 10/min               | 200 `AuthPayload` + cookies · 401 `INVALID_CREDENTIALS` · 403 `EMAIL_NOT_VERIFIED` (se `AUTH_REQUIRE_EMAIL_VERIFICATION=true`) · 423 `ACCOUNT_LOCKED` |
+| POST   | `/refresh`                | cookie + Origin, 30/min       | 200 `AuthPayload` + cookies · 401 `UNAUTHORIZED`/`SESSION_REVOKED`/`SESSION_EXPIRED` · 403 `CSRF_REJECTED`                                            |
+| POST   | `/logout`                 | cookie ou bearer              | 204 (idempotente)                                                                                                                                     |
+| GET    | `/me`                     | bearer                        | `UserDto`                                                                                                                                             |
+| POST   | `/forgot-password`        | pública, 5/min                | 202 `{ message }` sempre                                                                                                                              |
+| POST   | `/reset-password`         | pública, 5/min                | 200 `{ reset: true }` · 400 `TOKEN_INVALID`                                                                                                           |
+| PATCH  | `/password`               | bearer                        | 200 `{ changed: true }` · 400 `INVALID_PASSWORD`                                                                                                      |
+| GET    | `/sessions`               | bearer                        | `SessionDto[]` ativas, mais recentes primeiro                                                                                                         |
+| DELETE | `/sessions/:id`           | bearer                        | 204 · 404 `NOT_FOUND` (inexistente, já revogada ou de outro usuário)                                                                                  |
+| POST   | `/sessions/revoke-others` | bearer                        | 200 `{ revoked: n }`                                                                                                                                  |
+| GET    | `/google`                 | pública, 20/min               | 302 para o Google (ver "Login com Google")                                                                                                            |
+| GET    | `/google/callback`        | cookie `lastro_oauth`, 20/min | 302 para `/onboarding` (`?cadastro=google` se a conta é nova, para o GA), `?next=` ou `/painel` + cookies · 302 `/entrar?erro=…`                      |
 
 ## Login com Google
 
@@ -76,10 +76,10 @@ então os cookies são first-party).
 
 ## Cookies
 
-| Cookie | Conteúdo | Flags |
-| --- | --- | --- |
-| `lastro_rt` | refresh token | `HttpOnly; SameSite=Strict; Path=/api/auth; Secure` em staging/produção |
-| `lastro_session` | `1` (sem segredo, só para UX de redirecionamento) | `SameSite=Lax; Path=/; Secure` em staging/produção |
+| Cookie           | Conteúdo                                          | Flags                                                                   |
+| ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| `lastro_rt`      | refresh token                                     | `HttpOnly; SameSite=Strict; Path=/api/auth; Secure` em staging/produção |
+| `lastro_session` | `1` (sem segredo, só para UX de redirecionamento) | `SameSite=Lax; Path=/; Secure` em staging/produção                      |
 
 `Max-Age` = tempo restante da família. `COOKIE_DOMAIN` opcional. Ambos são limpos em logout,
 revogação da sessão atual e em qualquer falha de `/refresh`.

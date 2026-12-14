@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RequiresPaid } from '../../common/decorators/requires-paid.decorator.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import { ApiEnvelope, ApiErrors } from '../../common/swagger/api-responses.decorator.js';
 import type { AuthUser } from '../../common/types/auth-user.js';
@@ -13,6 +14,7 @@ import { EmergencyFundService } from './emergency-fund.service.js';
 
 @ApiTags('emergency-fund')
 @ApiBearerAuth()
+@RequiresPaid()
 @Controller('emergency-fund')
 export class EmergencyFundController {
   constructor(private readonly fund: EmergencyFundService) {}

@@ -20,6 +20,7 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { RequiresPaid } from '../../common/decorators/requires-paid.decorator.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import { ParseIdPipe } from '../../common/pipes/parse-id.pipe.js';
 import { ApiEnvelope, ApiErrors } from '../../common/swagger/api-responses.decorator.js';
@@ -40,6 +41,7 @@ const BudgetId = () => Param('id', new ParseIdPipe(ErrorCode.BUDGET_NOT_FOUND));
 
 @ApiTags('budgets')
 @ApiBearerAuth()
+@RequiresPaid()
 @Controller('budgets')
 export class BudgetsController {
   constructor(private readonly budgets: BudgetsService) {}

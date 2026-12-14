@@ -172,7 +172,7 @@ export class McpToolsFactory {
       async (args: A): Promise<CallToolResult> => {
         if (ctx.blocked) {
           return fail(
-            `A assinatura do Lastro está inativa. Para continuar usando, assine em ${ctx.appUrl}/assinatura.`,
+            `O conector com IA faz parte do plano pago do Lastro (Mensal ou Anual). Para usar, assine em ${ctx.appUrl}/assinatura.`,
           );
         }
         try {

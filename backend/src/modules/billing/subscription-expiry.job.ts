@@ -15,12 +15,13 @@ const RECURRING: Prisma.SubscriptionWhereInput = {
 };
 
 /**
- * Bloqueia assinaturas vencidas sem pagamento: trial expirado, período avulso (Pix, boleto
- * ou cartão à vista) que passou sem um novo pagamento, ou recorrência cancelada que chegou ao
- * fim do ciclo já pago. Recorrência ativa só cai aqui se a renovação atrasar mais que
- * RECURRING_GRACE_DAYS (webhook perdido) — o normal é sair de ACTIVE via webhook. Também
- * avisa por e-mail quem está perto de vencer (uma vez por ciclo, exceto recorrência ativa)
- * e quem acabou de ser bloqueado.
+ * Passa para o plano Grátis (FREE) quem venceu sem pagamento: trial expirado, período avulso
+ * (Pix, boleto ou cartão à vista, mensal ou anual) que passou sem um novo pagamento, ou
+ * recorrência cancelada que chegou ao fim do ciclo já pago. Recorrência ativa só cai aqui se
+ * a renovação atrasar mais que RECURRING_GRACE_DAYS (webhook perdido) — o normal é sair de
+ * ACTIVE via webhook. Ninguém é bloqueado aqui: BLOCKED fica só para fraude ou estorno.
+ * Também avisa por e-mail quem está perto de vencer (uma vez por ciclo, exceto recorrência
+ * ativa) e quem acabou de passar para o Grátis.
  * Desligado em NODE_ENV=test; `run(now)` exposto para testes.
  */
 @Injectable()
@@ -45,13 +46,13 @@ export class SubscriptionExpiryJobService implements OnModuleInit, OnModuleDestr
     clearInterval(this.timer);
   }
 
-  async run(now: Date = new Date()): Promise<{ trialsBlocked: number; periodsBlocked: number }> {
+  async run(now: Date = new Date()): Promise<{ trialsToFree: number; periodsToFree: number }> {
     const graceCutoff = new Date(now.getTime() - RECURRING_GRACE_DAYS * DAY_MS);
-    const trialsBlocked = await this.blockAndNotify({
+    const trialsToFree = await this.moveToFreeAndNotify({
       status: 'TRIALING',
       trialEndsAt: { lte: now },
     });
-    const periodsBlocked = await this.blockAndNotify({
+    const periodsToFree = await this.moveToFreeAndNotify({
       status: 'ACTIVE',
       OR: [
         { currentPeriodEnd: { lte: now }, NOT: RECURRING },
@@ -59,14 +60,14 @@ export class SubscriptionExpiryJobService implements OnModuleInit, OnModuleDestr
       ],
     });
     await this.notifyExpiringSoon(now);
-    if (trialsBlocked || periodsBlocked) {
-      this.logger.log({ trialsBlocked, periodsBlocked });
+    if (trialsToFree || periodsToFree) {
+      this.logger.log({ trialsToFree, periodsToFree });
     }
-    return { trialsBlocked, periodsBlocked };
+    return { trialsToFree, periodsToFree };
   }
 
-  /** Busca quem vence agora, bloqueia e dispara o aviso de "acesso venceu". */
-  private async blockAndNotify(where: Prisma.SubscriptionWhereInput): Promise<number> {
+  /** Busca quem vence agora, passa para o Grátis e dispara o aviso de "acesso venceu". */
+  private async moveToFreeAndNotify(where: Prisma.SubscriptionWhereInput): Promise<number> {
     const expired = await this.prisma.subscription.findMany({
       where,
       select: { id: true, user: { select: { email: true, name: true } } },
@@ -74,8 +75,9 @@ export class SubscriptionExpiryJobService implements OnModuleInit, OnModuleDestr
     if (expired.length === 0) return 0;
 
     await this.prisma.subscription.updateMany({
-      where: { id: { in: expired.map((s) => s.id) } },
-      data: { status: 'BLOCKED' },
+      // Repete o filtro: um pagamento que chegou entre o findMany e aqui não é desfeito.
+      where: { id: { in: expired.map((s) => s.id) }, ...where },
+      data: { status: 'FREE', plan: null },
     });
     for (const subscription of expired) {
       await this.mail.send('SUBSCRIPTION_EXPIRED', subscription.user.email, {

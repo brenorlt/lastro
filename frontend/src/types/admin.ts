@@ -1,6 +1,6 @@
 import type { UserRole } from "./auth";
 
-export type SubscriptionStatus = "TRIALING" | "ACTIVE" | "BLOCKED" | "CANCELLED";
+export type SubscriptionStatus = "TRIALING" | "ACTIVE" | "FREE" | "BLOCKED" | "CANCELLED";
 export type BillingPaymentMethod = "PIX" | "BOLETO" | "CARD";
 export type BillingPaymentStatus = "PENDING" | "PAID" | "FAILED" | "EXPIRED" | "REFUNDED";
 
@@ -41,6 +41,8 @@ export interface AdminOverview {
   totalUsers: number;
   trialingCount: number;
   activeCount: number;
+  /** Opcional até o backend com o plano Grátis estar no ar. */
+  freeCount?: number;
   blockedCount: number;
   cancelledCount: number;
   mrrEstimate: string;

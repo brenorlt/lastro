@@ -17,6 +17,7 @@ import { Decimal, toDecimal, toMoneyString } from '../../common/utils/money.js';
 import { transactionSearchText } from '../../common/utils/search-text.js';
 import { rejectNulls } from '../../common/validation/reject-nulls.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { PlanLimitsService } from '../billing/plan-limits.service.js';
 import type { CreditCard, CreditCardInvoice } from '../../generated/prisma/client.js';
 import { balanceDelta } from '../transactions/balance.js';
 import { applyBalanceDelta } from '../transactions/balance-writer.js';
@@ -56,7 +57,10 @@ const refOf = (invoice: CreditCardInvoice): YearMonth =>
 
 @Injectable()
 export class CardsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly planLimits: PlanLimitsService,
+  ) {}
 
   // ─────────────────────────── Cartões ───────────────────────────
 
@@ -122,6 +126,7 @@ export class CardsService {
   }
 
   async create(userId: string, dto: CreateCardDto): Promise<CardDto> {
+    await this.planLimits.assertCanCreate(userId, 'cards');
     await this.assertNameAvailable(userId, dto.name);
     if (dto.paymentAccountId) await this.assertAccount(userId, dto.paymentAccountId);
     try {

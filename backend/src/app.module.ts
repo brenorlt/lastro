@@ -15,6 +15,7 @@ import { ResponseInterceptor } from './interceptors/response.interceptor.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { BillingModule } from './modules/billing/billing.module.js';
+import { PlanModule } from './modules/billing/plan.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { ConnectModule } from './modules/connect/connect.module.js';
 import { AssetsModule } from './modules/assets/assets.module.js';
@@ -52,6 +53,7 @@ import { TransactionsModule } from './modules/transactions/transactions.module.j
       }),
     }),
     PrismaModule,
+    PlanModule,
     MailModule,
     AuthModule,
     HealthModule,

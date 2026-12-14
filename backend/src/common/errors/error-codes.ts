@@ -75,6 +75,8 @@ export const ErrorCode = {
 
   // Cobrança
   SUBSCRIPTION_REQUIRED: 'SUBSCRIPTION_REQUIRED',
+  PLAN_REQUIRED: 'PLAN_REQUIRED',
+  PLAN_LIMIT: 'PLAN_LIMIT',
   WEBHOOK_SIGNATURE_INVALID: 'WEBHOOK_SIGNATURE_INVALID',
 } as const;
 
@@ -253,7 +255,15 @@ export const ERROR_DEFINITIONS: Record<ErrorCode, ErrorDefinition> = {
 
   SUBSCRIPTION_REQUIRED: {
     status: HttpStatus.PAYMENT_REQUIRED,
-    message: 'Seu período de teste acabou. Assine para continuar usando o Lastro',
+    message: 'Seu acesso ao Lastro está suspenso. Fale com o suporte',
+  },
+  PLAN_REQUIRED: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'Este recurso faz parte do plano pago. Assine o Mensal ou o Anual para usar',
+  },
+  PLAN_LIMIT: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'Você chegou ao limite do plano Grátis. Assine o Mensal ou o Anual para continuar',
   },
   WEBHOOK_SIGNATURE_INVALID: {
     status: HttpStatus.UNAUTHORIZED,

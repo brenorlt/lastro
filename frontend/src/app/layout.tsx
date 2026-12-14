@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
+import { SITE_NAME, SITE_URL } from "@/config/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
@@ -26,15 +27,15 @@ const newsreader = localFont({
   ],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
-
+// A og:image vem de app/opengraph-image.tsx (gerada com next/og) e vale para todas as rotas.
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: { default: "Lastro — Clareza sobre o seu patrimônio", template: "%s · Lastro" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Lastro — Seu patrimônio líquido de verdade, numa tela só", template: "%s · Lastro" },
   description:
-    "Gestão financeira pessoal para quem leva patrimônio a sério: receitas, despesas, metas, reserva, investimentos e planejamento em uma visão só.",
-  applicationName: "Lastro",
-  openGraph: { type: "website", locale: "pt_BR", siteName: "Lastro" },
+    "Contas, cartões, gastos e investimentos juntos, com as dívidas descontadas: o Lastro mostra quanto você realmente tem. Importe o extrato de qualquer banco sem entregar a senha.",
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", locale: "pt_BR", siteName: SITE_NAME },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
 

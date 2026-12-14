@@ -6,6 +6,7 @@ import { Decimal, toMoneyString } from '../../common/utils/money.js';
 import { AppConfigService } from '../../config/app-config.service.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { Payment, Subscription, User } from '../../generated/prisma/client.js';
+import { mrrCents } from '../billing/plan.js';
 import type {
   AdminOverviewDto,
   AdminPaymentDto,
@@ -17,7 +18,6 @@ import type {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SIGNUPS_WINDOW_DAYS = 30;
 const RECENT_PAYMENTS_LIMIT = 10;
-const DEFAULT_GRANT_DAYS = 30;
 
 type PaymentWithUser = Payment & { user: Pick<User, 'name' | 'email'> };
 
@@ -44,6 +44,7 @@ function toUserListItemDto(
     email: user.email,
     role: user.role,
     subscriptionStatus: user.subscription?.status ?? 'TRIALING',
+    plan: user.subscription?.plan ?? null,
     trialEndsAt: (user.subscription?.trialEndsAt ?? user.createdAt).toISOString(),
     currentPeriodEnd: user.subscription?.currentPeriodEnd?.toISOString() ?? null,
     createdAt: user.createdAt.toISOString(),
@@ -57,8 +58,11 @@ export class AdminService {
     private readonly config: AppConfigService,
   ) {}
 
-  private get planPriceCents(): number {
-    return this.config.get('BILLING_PLAN_PRICE_CENTS');
+  private get prices() {
+    return {
+      monthlyCents: this.config.get('BILLING_PLAN_PRICE_CENTS'),
+      annualCents: this.config.get('BILLING_ANNUAL_PRICE_CENTS'),
+    };
   }
 
   async overview(): Promise<AdminOverviewDto> {
@@ -68,7 +72,7 @@ export class AdminService {
     const [totalUsers, statusCounts, pendingPayments, recentSignups, recentPaymentRows] =
       await Promise.all([
         this.prisma.user.count(),
-        this.prisma.subscription.groupBy({ by: ['status'], _count: { _all: true } }),
+        this.prisma.subscription.groupBy({ by: ['status', 'plan'], _count: { _all: true } }),
         this.prisma.payment.count({ where: { status: 'PENDING' } }),
         this.prisma.user.findMany({
           where: { createdAt: { gte: windowStart } },
@@ -82,18 +86,24 @@ export class AdminService {
       ]);
 
     const countFor = (status: string) =>
-      statusCounts.find((s) => s.status === status)?._count._all ?? 0;
+      statusCounts.filter((s) => s.status === status).reduce((sum, s) => sum + s._count._all, 0);
+    const activeByPlan = statusCounts
+      .filter((s) => s.status === 'ACTIVE')
+      .map((s) => ({ plan: s.plan, count: s._count._all }));
     const activeCount = countFor('ACTIVE');
 
     return {
       totalUsers,
       trialingCount: countFor('TRIALING'),
       activeCount,
+      freeCount: countFor('FREE'),
+      annualCount: activeByPlan
+        .filter((s) => s.plan === 'ANNUAL')
+        .reduce((sum, s) => sum + s.count, 0),
       blockedCount: countFor('BLOCKED'),
       cancelledCount: countFor('CANCELLED'),
-      mrrEstimate: toMoneyString(
-        new Decimal(this.planPriceCents).times(activeCount).dividedBy(100),
-      ),
+      // Acesso concedido pelo admin (plano null) conta como mensal, como antes do anual.
+      mrrEstimate: toMoneyString(new Decimal(mrrCents(activeByPlan, this.prices)).dividedBy(100)),
       pendingPayments,
       signupsByDay: buildSignupsByDay(recentSignups, windowStart, now),
       recentPayments: recentPaymentRows.map(toPaymentDto),
@@ -162,6 +172,11 @@ export class AdminService {
     });
   }
 
+  /**
+   * Desfaz um bloqueio: volta para ACTIVE se ainda há período pago em vigor; senão, para o
+   * plano Grátis (antes do plano Grátis, desbloquear dava 30 dias de cortesia). Para dar
+   * acesso completo, use grantAccess.
+   */
   async unblock(id: string): Promise<void> {
     const subscription = await this.findSubscriptionOrThrow(id);
     const now = new Date();
@@ -169,10 +184,7 @@ export class AdminService {
       subscription.currentPeriodEnd && subscription.currentPeriodEnd.getTime() > now.getTime();
     await this.prisma.subscription.update({
       where: { id: subscription.id },
-      data: {
-        status: 'ACTIVE',
-        ...(stillValid ? {} : { currentPeriodEnd: extendPeriod(null, now, DEFAULT_GRANT_DAYS) }),
-      },
+      data: stillValid ? { status: 'ACTIVE' } : { status: 'FREE', plan: null },
     });
   }
 

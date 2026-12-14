@@ -1,16 +1,17 @@
 import { type Query, useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { api } from "@/services/api-client";
 import { useAuthStore } from "@/stores/auth-store";
-import type { BillingStatus, BoletoCheckout, HostedCheckout, PixCheckout } from "@/types/billing";
+import type { BillingPlan, BillingStatus, BoletoCheckout, HostedCheckout, PixCheckout } from "@/types/billing";
 
 export const billingKeys = { status: ["billing-status"] as const };
 
 export const billingApi = {
   status: () => api.get<BillingStatus>("/billing/status"),
-  checkoutPix: () => api.post<PixCheckout>("/billing/checkout/pix"),
-  checkoutBoleto: (taxId: string) => api.post<BoletoCheckout>("/billing/checkout/boleto", { taxId }),
-  checkoutCard: () => api.post<HostedCheckout>("/billing/checkout/card"),
-  checkoutSubscription: () => api.post<HostedCheckout>("/billing/checkout/subscription"),
+  checkoutPix: (plan: BillingPlan) => api.post<PixCheckout>("/billing/checkout/pix", { plan }),
+  checkoutBoleto: (taxId: string, plan: BillingPlan) =>
+    api.post<BoletoCheckout>("/billing/checkout/boleto", { taxId, plan }),
+  checkoutCard: (plan: BillingPlan) => api.post<HostedCheckout>("/billing/checkout/card", { plan }),
+  checkoutSubscription: (plan: BillingPlan) => api.post<HostedCheckout>("/billing/checkout/subscription", { plan }),
   cancelSubscription: () => api.post<null>("/billing/cancel-subscription"),
 };
 
@@ -29,21 +30,24 @@ export function useBillingStatus(options?: {
 }
 
 export function useCheckoutPix() {
-  return useMutation({ mutationFn: async () => (await billingApi.checkoutPix()).data });
+  return useMutation({ mutationFn: async (plan: BillingPlan) => (await billingApi.checkoutPix(plan)).data });
 }
 
 export function useCheckoutBoleto() {
   return useMutation({
-    mutationFn: async (taxId: string) => (await billingApi.checkoutBoleto(taxId)).data,
+    mutationFn: async ({ taxId, plan }: { taxId: string; plan: BillingPlan }) =>
+      (await billingApi.checkoutBoleto(taxId, plan)).data,
   });
 }
 
 export function useCheckoutCard() {
-  return useMutation({ mutationFn: async () => (await billingApi.checkoutCard()).data });
+  return useMutation({ mutationFn: async (plan: BillingPlan) => (await billingApi.checkoutCard(plan)).data });
 }
 
 export function useCheckoutSubscription() {
-  return useMutation({ mutationFn: async () => (await billingApi.checkoutSubscription()).data });
+  return useMutation({
+    mutationFn: async (plan: BillingPlan) => (await billingApi.checkoutSubscription(plan)).data,
+  });
 }
 
 export function useCancelSubscription() {

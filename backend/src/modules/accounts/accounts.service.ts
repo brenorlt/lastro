@@ -4,6 +4,7 @@ import { ErrorCode } from '../../common/errors/error-codes.js';
 import { addMoney, subtractMoney, toDecimal, toMoneyString } from '../../common/utils/money.js';
 import { rejectNulls } from '../../common/validation/reject-nulls.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { PlanLimitsService } from '../billing/plan-limits.service.js';
 import type { Account, Prisma } from '../../generated/prisma/client.js';
 import { fromDbDate } from '../../common/utils/date-only.js';
 import type {
@@ -42,7 +43,10 @@ function isUniqueViolation(error: unknown): boolean {
 
 @Injectable()
 export class AccountsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly planLimits: PlanLimitsService,
+  ) {}
 
   async list(
     userId: string,
@@ -90,6 +94,7 @@ export class AccountsService {
   }
 
   async create(userId: string, dto: CreateAccountDto): Promise<AccountDto> {
+    await this.planLimits.assertCanCreate(userId, 'accounts');
     await this.assertNameAvailable(userId, dto.name);
     const initial = toDecimal(dto.initialBalance);
     try {

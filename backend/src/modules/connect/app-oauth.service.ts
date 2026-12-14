@@ -5,6 +5,7 @@ import { SecurityEventsService } from '../../auth/security/security-events.servi
 import type { ClientContext } from '../../auth/security/client-context.js';
 import { AppConfigService } from '../../config/app-config.service.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { hasPaidAccess } from '../billing/plan.js';
 
 /** Único escopo hoje: ler e registrar finanças pelo conector. */
 export const APP_SCOPE = 'financas';
@@ -450,12 +451,13 @@ export class AppOAuthService {
     return { userId: connection.userId, connectionId: connection.id };
   }
 
+  /** O conector é do plano pago: no Grátis (ou suspenso) as ferramentas respondem com aviso. */
   async isBlocked(userId: string): Promise<boolean> {
     const sub = await this.prisma.subscription.findUnique({
       where: { userId },
       select: { status: true },
     });
-    return sub?.status === 'BLOCKED';
+    return Boolean(sub) && !hasPaidAccess(sub?.status);
   }
 
   // -------------------------------------------------------------------------

@@ -2,6 +2,12 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import {
+  BILLING_PLANS,
+  type BillingPlanValue,
+  SUBSCRIPTION_STATUSES,
+  type SubscriptionStatusValue,
+} from '../../billing/billing.dto.js';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -32,8 +38,10 @@ export class AdminUserListItemDto {
   @ApiProperty() name: string;
   @ApiProperty() email: string;
   @ApiProperty({ enum: ['USER', 'ADMIN'] }) role: 'USER' | 'ADMIN';
-  @ApiProperty({ enum: ['TRIALING', 'ACTIVE', 'BLOCKED', 'CANCELLED'] })
-  subscriptionStatus: 'TRIALING' | 'ACTIVE' | 'BLOCKED' | 'CANCELLED';
+  @ApiProperty({ enum: SUBSCRIPTION_STATUSES })
+  subscriptionStatus: SubscriptionStatusValue;
+  @ApiProperty({ enum: BILLING_PLANS, nullable: true, description: 'Plano do período pago' })
+  plan: BillingPlanValue | null;
   @ApiProperty({ format: 'date-time' }) trialEndsAt: string;
   @ApiProperty({ type: String, nullable: true, format: 'date-time' }) currentPeriodEnd:
     string | null;
@@ -67,9 +75,16 @@ export class AdminOverviewDto {
   @ApiProperty() totalUsers: number;
   @ApiProperty() trialingCount: number;
   @ApiProperty() activeCount: number;
+  @ApiProperty({ description: 'Contas no plano Grátis' }) freeCount: number;
+  @ApiProperty({ description: 'Ativos no plano Anual (incluídos em activeCount)' })
+  annualCount: number;
   @ApiProperty() blockedCount: number;
   @ApiProperty() cancelledCount: number;
-  @ApiProperty({ example: '2500.00', description: 'Assinaturas ativas × preço do plano' })
+  @ApiProperty({
+    example: '2500.00',
+    description:
+      'Ativos no Mensal × preço mensal + ativos no Anual × preço anual / 12. Grátis não entra',
+  })
   mrrEstimate: string;
   @ApiProperty() pendingPayments: number;
   @ApiProperty({ type: [SignupsByDayDto] }) signupsByDay: SignupsByDayDto[];

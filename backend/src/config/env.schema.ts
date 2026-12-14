@@ -114,7 +114,10 @@ export const envSchema = z
     ABACATEPAY_BASE_URL: z.url().default('https://api.abacatepay.com/v2'),
     ABACATEPAY_WEBHOOK_SECRET: secret('ABACATEPAY_WEBHOOK_SECRET'),
     BILLING_TRIAL_DAYS: z.coerce.number().int().min(1).default(7),
+    // Preço do plano Mensal (30 dias por pagamento) e do Anual (12 meses por pagamento), em
+    // centavos. Mudar um valor cria outro produto na AbacatePay automaticamente.
     BILLING_PLAN_PRICE_CENTS: z.coerce.number().int().min(1).default(2500),
+    BILLING_ANNUAL_PRICE_CENTS: z.coerce.number().int().min(1).default(17500),
   })
   .refine((env) => env.JWT_ACCESS_SECRET !== env.JWT_REFRESH_SECRET, {
     path: ['JWT_REFRESH_SECRET'],

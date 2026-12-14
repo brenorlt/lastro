@@ -7,6 +7,8 @@ import { formatDate } from "@/lib/format";
 import { userMessage } from "@/services/api-error";
 import { useBillingStatus } from "../api";
 import { CheckoutOptions } from "./checkout-options";
+import { PurchaseEvent } from "./purchase-event";
+import { freeLimits, isFreePlan, PLAN_NAME } from "../plan";
 
 function daysLeft(iso: string): number {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
@@ -16,9 +18,11 @@ export function BillingView({ returnedFromCheckout = false }: { returnedFromChec
   // Na volta do checkout de cartão o webhook costuma chegar em segundos: confere o status
   // com frequência até o acesso liberar.
   const status = useBillingStatus({
-    refetchInterval: (query) =>
-      returnedFromCheckout && query.state.data?.status !== "ACTIVE" ? 4000 : false,
+    refetchInterval: (query) => (returnedFromCheckout && query.state.data?.status !== "ACTIVE" ? 4000 : false),
   });
+
+  // Fica antes dos retornos antecipados: o evento precisa ver todas as trocas de status.
+  const purchaseEvent = <PurchaseEvent status={status.data} returnedFromCheckout={returnedFromCheckout} />;
 
   if (status.isPending) {
     return (
@@ -40,28 +44,51 @@ export function BillingView({ returnedFromCheckout = false }: { returnedFromChec
   const isTrialing = s.status === "TRIALING";
   const isBlocked = s.status === "BLOCKED";
   const isActive = s.status === "ACTIVE";
+  const isFree = isFreePlan(s.status);
+  const limits = freeLimits(s);
 
   return (
     <>
+      {purchaseEvent}
       <PageHeader
         title="Plano e cobrança"
         description={
           isTrialing
             ? `Seu teste grátis termina em ${s.trialEndsAt ? daysLeft(s.trialEndsAt) : 0} dias.`
             : isBlocked
-              ? "Seu período de acesso acabou. Escolha uma forma de pagamento para continuar."
-              : "Lastro Completo — todos os recursos, um preço único."
+              ? "O acesso a esta conta está suspenso. Escolha uma forma de pagamento ou fale com o suporte."
+              : isFree
+                ? "Você está no plano Grátis. Assine o Mensal ou o Anual para liberar todos os recursos."
+                : s.plan
+                  ? `Plano ${PLAN_NAME[s.plan]}, com todos os recursos.`
+                  : "Todos os recursos liberados."
         }
       />
+
+      {isFree && (
+        <Card className="mb-6">
+          <CardBody>
+            <p className="text-ink text-sm font-medium">Plano Grátis</p>
+            <p className="text-ink-2 text-sm">
+              Até {limits.accounts} contas, {limits.cards} {limits.cards === 1 ? "cartão" : "cartões"},{" "}
+              {limits.importsPerMonth} {limits.importsPerMonth === 1 ? "importação" : "importações"} por mês e{" "}
+              {limits.goals} {limits.goals === 1 ? "meta" : "metas"}, com lançamentos, painel e patrimônio. Orçamento,
+              reserva, investimentos, relatórios, projeções e o conector de IA ficam nos planos pagos. Nada do que você
+              já cadastrou foi apagado.
+            </p>
+          </CardBody>
+        </Card>
+      )}
 
       {isActive && (
         <Card className="mb-6">
           <CardBody className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-ink">
-                {s.hasRecurringSubscription ? "Assinatura ativa (renova sozinha)" : "Acesso ativo"}
+              <p className="text-ink text-sm font-medium">
+                {s.plan ? `Plano ${PLAN_NAME[s.plan]} · ` : ""}
+                {s.hasRecurringSubscription ? "assinatura ativa (renova sozinha)" : "acesso ativo"}
               </p>
-              <p className="text-sm text-ink-2">
+              <p className="text-ink-2 text-sm">
                 {s.currentPeriodEnd
                   ? `${s.hasRecurringSubscription ? "Próxima cobrança" : "Vence"} em ${formatDate(s.currentPeriodEnd)}`
                   : null}
@@ -75,9 +102,8 @@ export function BillingView({ returnedFromCheckout = false }: { returnedFromChec
       {!isActive && returnedFromCheckout && (
         <Card className="mb-6">
           <CardBody>
-            <p className="text-sm text-ink-2">
-              Recebemos seu retorno do checkout. Assim que o pagamento for confirmado, o acesso libera
-              sozinho aqui.
+            <p className="text-ink-2 text-sm">
+              Recebemos seu retorno do checkout. Assim que o pagamento for confirmado, o acesso libera sozinho aqui.
             </p>
           </CardBody>
         </Card>

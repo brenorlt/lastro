@@ -163,8 +163,8 @@ export function renderMail(
       const billingUrl = `${params.appUrl}/assinatura`;
       const lines = [
         greeting,
-        `Seu acesso ao Lastro vence em ${days} dia${days === 1 ? '' : 's'}. Depois disso, o acesso é bloqueado até um novo pagamento.`,
-        'Renove agora para não perder o acesso às suas finanças.',
+        `Seu acesso completo ao Lastro vence em ${days} dia${days === 1 ? '' : 's'}. Depois disso, sua conta passa para o plano Grátis.`,
+        'No Grátis você continua com o painel, o patrimônio líquido e os lançamentos manuais, mas com limite de contas, cartões, metas e importações. Assine o Mensal ou o Anual para manter tudo liberado.',
       ];
       return {
         subject: `Seu acesso ao Lastro vence em ${days} dia${days === 1 ? '' : 's'}`,
@@ -179,13 +179,13 @@ export function renderMail(
       const billingUrl = `${params.appUrl}/assinatura`;
       const lines = [
         greeting,
-        'Seu acesso ao Lastro venceu e foi bloqueado até um novo pagamento.',
-        'Seus dados continuam salvos: para voltar a usar, é só renovar.',
+        'Seu acesso completo ao Lastro venceu e sua conta passou para o plano Grátis.',
+        'Nada foi apagado: tudo o que você cadastrou continua lá. Relatórios, orçamentos, investimentos e projeções voltam quando você assinar o Mensal ou o Anual.',
       ];
       return {
-        subject: 'Seu acesso ao Lastro venceu',
+        subject: 'Sua conta do Lastro passou para o plano Grátis',
         text: `${lines.join('\n\n')}\n\n${billingUrl}`,
-        html: layout('Seu acesso venceu', lines, { label: 'Renovar agora', url: billingUrl }),
+        html: layout('Você está no plano Grátis', lines, { label: 'Ver planos', url: billingUrl }),
       };
     }
   }

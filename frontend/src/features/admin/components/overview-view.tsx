@@ -96,7 +96,7 @@ export function OverviewView() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCard icon={Users} label="Usuários" value={String(d.totalUsers)} hint={`${d.activeCount} com acesso ativo`} />
         <SummaryCard icon={Banknote} label="MRR estimado" value={formatCurrency(d.mrrEstimate)} hint={`${d.activeCount} assinaturas ativas`} />
-        <SummaryCard icon={Clock3} label="Em trial" value={String(d.trialingCount)} />
+        <SummaryCard icon={Clock3} label="Em trial" value={String(d.trialingCount)} hint={d.freeCount !== undefined ? `${d.freeCount} no plano Grátis` : undefined} />
         <SummaryCard icon={AlertCircle} label="Pagamentos pendentes" value={String(d.pendingPayments)} hint={`${d.blockedCount} contas bloqueadas`} />
       </div>
 

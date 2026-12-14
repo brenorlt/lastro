@@ -5,7 +5,7 @@ import { ErrorCode } from '../../common/errors/error-codes.js';
 import { Decimal } from '../../common/utils/money.js';
 import { AppConfigService } from '../../config/app-config.service.js';
 import { PrismaService } from '../../database/prisma.service.js';
-import type { Subscription } from '../../generated/prisma/client.js';
+import type { BillingPlan, Subscription } from '../../generated/prisma/client.js';
 import { AbacatePayClient } from './abacatepay.client.js';
 import type {
   BillingStatusDto,
@@ -13,9 +13,14 @@ import type {
   HostedCheckoutDto,
   PixCheckoutDto,
 } from './billing.dto.js';
+import {
+  externalIdFor,
+  FREE_LIMITS,
+  nextPeriodEnd,
+  parseExternalId,
+  planFromAmount,
+} from './plan.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const CYCLE_DAYS = 30;
 // A AbacatePay trata `externalId` como chave de idempotência: reemitir Pix para o mesmo
 // usuário enquanto a cobrança anterior está válida retorna a MESMA cobrança. Um Pix de
 // validade curta evita ficar preso a uma cobrança velha por muito tempo.
@@ -28,7 +33,7 @@ const ABACATEPAY_HMAC_KEY =
   't9dXRhHHo3yDEj5pVDYz0frf7q6bMKyMRmxxCPIPp3RCplBfXRxqlC6ZpiWmOqj4L63qEaeUOtrCI8P0VMUgo6iIga2ri9ogaHFs0WIIywSMg0q7RmBfybe1E5XJcfC4IW3alNqym0tXoAKkzvfEjZxV6bE0oG2zJrNNYmUCKZyV0KZ3JS8Votf9EAWWYdiDkMkpbMdPggfh1EqHlVkMiTady6jOR3hyzGEHrIz2Ret0xHKMbiqkr9HS1JhNHDX9';
 
 // Recorrência sem webhook de renovação por mais que isso (ex.: evento perdido) volta a
-// ser bloqueada pelo job — cobre as retentativas de cobrança da AbacatePay (3 x 1 dia).
+// cair para o plano Grátis pelo job — cobre as retentativas de cobrança da AbacatePay (3 x 1 dia).
 export const RECURRING_GRACE_DAYS = 5;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,6 +84,18 @@ export class BillingService {
     return this.config.get('BILLING_PLAN_PRICE_CENTS');
   }
 
+  private get annualPriceCents(): number {
+    return this.config.get('BILLING_ANNUAL_PRICE_CENTS');
+  }
+
+  private priceCents(plan: BillingPlan): number {
+    return plan === 'ANNUAL' ? this.annualPriceCents : this.planPriceCents;
+  }
+
+  private get prices() {
+    return { monthlyCents: this.planPriceCents, annualCents: this.annualPriceCents };
+  }
+
   private centsToAmount(cents: number): Decimal {
     return new Decimal(cents).dividedBy(100);
   }
@@ -88,11 +105,14 @@ export class BillingService {
     if (!subscription) throw new AppException(ErrorCode.USER_NOT_FOUND);
     return {
       status: subscription.status,
+      plan: subscription.plan,
       trialEndsAt: subscription.trialEndsAt.toISOString(),
       currentPeriodEnd: subscription.currentPeriodEnd?.toISOString() ?? null,
       cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
       hasRecurringSubscription: hasActiveRecurrence(subscription),
       planPrice: this.centsToAmount(this.planPriceCents).toFixed(2),
+      annualPrice: this.centsToAmount(this.annualPriceCents).toFixed(2),
+      freeLimits: { ...FREE_LIMITS },
     };
   }
 
@@ -113,20 +133,38 @@ export class BillingService {
 
   /**
    * Produto da AbacatePay para os checkouts hospedados. O preço entra no `externalId`
-   * porque o produto guarda o valor — mudar BILLING_PLAN_PRICE_CENTS cria um produto novo.
+   * porque o produto guarda o valor — mudar BILLING_PLAN_PRICE_CENTS ou
+   * BILLING_ANNUAL_PRICE_CENTS cria um produto novo. Os ids do mensal são os de antes do
+   * plano anual, para reaproveitar os produtos que já existem na AbacatePay.
    */
-  private async ensureProductId(kind: 'one-time' | 'subscription'): Promise<string> {
-    const externalId = `lastro-completo-${kind === 'one-time' ? 'avulso' : 'mensal'}-${this.planPriceCents}`;
-    const cached = this.productIdCache.get(externalId);
+  private async ensureProductId(
+    kind: 'one-time' | 'subscription',
+    plan: BillingPlan,
+  ): Promise<string> {
+    const priceCents = this.priceCents(plan);
+    const product =
+      plan === 'ANNUAL'
+        ? {
+            externalId: `lastro-anual-${kind === 'one-time' ? 'avulso' : 'recorrente'}-${priceCents}`,
+            name: kind === 'one-time' ? 'Lastro Anual - 12 meses' : 'Lastro Anual - recorrente',
+            cycle: 'ANNUALLY' as const,
+          }
+        : {
+            externalId: `lastro-completo-${kind === 'one-time' ? 'avulso' : 'mensal'}-${priceCents}`,
+            name: kind === 'one-time' ? 'Lastro Completo - 30 dias' : 'Lastro Completo - mensal',
+            cycle: 'MONTHLY' as const,
+          };
+    const cached = this.productIdCache.get(product.externalId);
     if (cached) return cached;
-    const product = await this.abacatepay.ensureProduct({
-      externalId,
-      name: kind === 'one-time' ? 'Lastro Completo - 30 dias' : 'Lastro Completo - mensal',
-      priceCents: this.planPriceCents,
-      cycle: kind === 'subscription' ? 'MONTHLY' : undefined,
+    const created = await this.abacatepay.ensureProduct({
+      externalId: product.externalId,
+      name: product.name,
+      priceCents,
+      cycle: kind === 'subscription' ? product.cycle : undefined,
     });
-    this.productIdCache.set(externalId, product.id);
-    return product.id;
+    const productId = created.id;
+    this.productIdCache.set(product.externalId, productId);
+    return productId;
   }
 
   private hostedCheckoutUrls() {
@@ -134,8 +172,8 @@ export class BillingService {
     return { returnUrl: `${appUrl}/assinatura`, completionUrl: `${appUrl}/assinatura?pago=1` };
   }
 
-  async checkoutPix(userId: string): Promise<PixCheckoutDto> {
-    const charge = await this.createOneTimeCharge(userId, 'PIX');
+  async checkoutPix(userId: string, plan: BillingPlan = 'MONTHLY'): Promise<PixCheckoutDto> {
+    const charge = await this.createOneTimeCharge(userId, 'PIX', plan);
     return {
       id: charge.id,
       brCode: charge.brCode,
@@ -144,9 +182,13 @@ export class BillingService {
     };
   }
 
-  async checkoutBoleto(userId: string, taxId: string): Promise<BoletoCheckoutDto> {
+  async checkoutBoleto(
+    userId: string,
+    taxId: string,
+    plan: BillingPlan = 'MONTHLY',
+  ): Promise<BoletoCheckoutDto> {
     await this.prisma.user.update({ where: { id: userId }, data: { taxId } });
-    const charge = await this.createOneTimeCharge(userId, 'BOLETO');
+    const charge = await this.createOneTimeCharge(userId, 'BOLETO', plan);
     return {
       id: charge.id,
       // Sempre presentes quando method = "BOLETO" — garantido pela AbacatePay.
@@ -158,16 +200,19 @@ export class BillingService {
     };
   }
 
-  /** Cartão à vista no checkout hospedado da AbacatePay (30 dias de acesso, sem renovar). */
-  async checkoutCard(userId: string): Promise<HostedCheckoutDto> {
+  /**
+   * Cartão à vista no checkout hospedado da AbacatePay, sem renovar: 30 dias de acesso no
+   * mensal, 12 meses no anual.
+   */
+  async checkoutCard(userId: string, plan: BillingPlan = 'MONTHLY'): Promise<HostedCheckoutDto> {
     const [customerId, productId] = await Promise.all([
       this.ensureCustomerId(userId),
-      this.ensureProductId('one-time'),
+      this.ensureProductId('one-time', plan),
     ]);
     const checkout = await this.abacatepay.createCardCheckout({
       productId,
       customerId,
-      externalId: userId,
+      externalId: externalIdFor(userId, plan),
       ...this.hostedCheckoutUrls(),
     });
     const subscription = await this.prisma.subscription.findUniqueOrThrow({ where: { userId } });
@@ -176,7 +221,8 @@ export class BillingService {
       subscriptionId: subscription.id,
       method: 'CARD' as const,
       status: 'PENDING' as const,
-      amount: this.centsToAmount(this.planPriceCents),
+      plan,
+      amount: this.centsToAmount(this.priceCents(plan)),
       checkoutUrl: checkout.url,
     };
     await this.prisma.payment.upsert({
@@ -187,8 +233,11 @@ export class BillingService {
     return { url: checkout.url };
   }
 
-  /** Assinatura mensal no cartão — renova sozinha até o usuário cancelar. */
-  async checkoutSubscription(userId: string): Promise<HostedCheckoutDto> {
+  /** Assinatura no cartão (mensal ou anual) — renova sozinha até o usuário cancelar. */
+  async checkoutSubscription(
+    userId: string,
+    plan: BillingPlan = 'MONTHLY',
+  ): Promise<HostedCheckoutDto> {
     const current = await this.prisma.subscription.findUniqueOrThrow({ where: { userId } });
     if (hasActiveRecurrence(current)) {
       throw new AppException(ErrorCode.CONFLICT, {
@@ -197,12 +246,12 @@ export class BillingService {
     }
     const [customerId, productId] = await Promise.all([
       this.ensureCustomerId(userId),
-      this.ensureProductId('subscription'),
+      this.ensureProductId('subscription', plan),
     ]);
     const checkout = await this.abacatepay.createSubscriptionCheckout({
       productId,
       customerId,
-      externalId: userId,
+      externalId: externalIdFor(userId, plan),
       ...this.hostedCheckoutUrls(),
     });
     return { url: checkout.url };
@@ -213,14 +262,14 @@ export class BillingService {
     if (!subscription.abacatepaySubscriptionId || subscription.cancelAtPeriodEnd) return;
     await this.abacatepay.cancelSubscription(subscription.abacatepaySubscriptionId);
     // A AbacatePay cancela na hora, mas o ciclo já pago é do usuário: mantém ACTIVE até
-    // currentPeriodEnd (sem multa) e o job de expiração bloqueia quando o prazo acabar.
+    // currentPeriodEnd (sem multa) e o job de expiração passa para o Grátis quando acabar.
     await this.prisma.subscription.update({
       where: { userId },
       data: { cancelAtPeriodEnd: true },
     });
   }
 
-  private async createOneTimeCharge(userId: string, method: 'PIX' | 'BOLETO') {
+  private async createOneTimeCharge(userId: string, method: 'PIX' | 'BOLETO', plan: BillingPlan) {
     await this.ensureCustomerId(userId);
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -228,9 +277,12 @@ export class BillingService {
     });
     const charge = await this.abacatepay.createTransparentCharge({
       method,
-      amountCents: this.planPriceCents,
-      externalId: userId,
-      description: 'Lastro Completo - 30 dias de acesso',
+      amountCents: this.priceCents(plan),
+      externalId: externalIdFor(userId, plan),
+      description:
+        plan === 'ANNUAL'
+          ? 'Lastro Anual - 12 meses de acesso'
+          : 'Lastro Completo - 30 dias de acesso',
       // Exigido pela AbacatePay só para boleto; `taxId` sempre presente nesse caminho
       // (gravado em checkoutBoleto antes de chegar aqui).
       customer: method === 'BOLETO' ? { name: user.name, taxId: user.taxId! } : undefined,
@@ -242,7 +294,8 @@ export class BillingService {
       subscriptionId: subscription.id,
       method,
       status: 'PENDING' as const,
-      amount: this.centsToAmount(this.planPriceCents),
+      plan,
+      amount: this.centsToAmount(this.priceCents(plan)),
       pixQrCode: charge.brCode,
       pixQrCodeImage: charge.brCodeBase64,
       barCode: charge.barCode,
@@ -331,17 +384,26 @@ export class BillingService {
   private async onOneTimePaid(payload: WebhookPayload): Promise<void> {
     const billing = payload.data.checkout ?? payload.data.transparent;
     if (!billing) return;
-    const userId = billing.externalId;
-    if (!userId) {
+    const ref = parseExternalId(billing.externalId);
+    if (!ref) {
       this.logger.warn({ event: payload.event, billingId: billing.id }, 'sem externalId');
       return;
     }
+    const { userId } = ref;
     const method = paymentMethodOf(billing);
     const now = new Date();
 
     await this.prisma.$transaction(async (tx) => {
       const subscription = await tx.subscription.findUnique({ where: { userId } });
       if (!subscription) return;
+
+      // O plano gravado na cobrança pendente é a fonte mais confiável; o externalId cobre
+      // cobranças que não passaram por aqui (ex.: criadas antes do plano anual).
+      const pending = await tx.payment.findUnique({
+        where: { abacatepayChargeId: billing.id },
+        select: { plan: true },
+      });
+      const plan = pending?.plan ?? ref.plan;
 
       await tx.payment.upsert({
         where: { abacatepayChargeId: billing.id },
@@ -351,6 +413,7 @@ export class BillingService {
           subscriptionId: subscription.id,
           method,
           status: 'PAID',
+          plan,
           amount: this.centsToAmount(billing.amount),
           abacatepayChargeId: billing.id,
           paidAt: now,
@@ -361,7 +424,8 @@ export class BillingService {
         where: { id: subscription.id },
         data: {
           status: 'ACTIVE',
-          currentPeriodEnd: nextPeriodEnd(subscription, now),
+          plan,
+          currentPeriodEnd: nextPeriodEnd(subscription.currentPeriodEnd, now, plan),
           // Novo período pago: libera o aviso de "prestes a vencer" para o próximo ciclo.
           expiryNoticeSentAt: null,
         },
@@ -382,6 +446,7 @@ export class BillingService {
     }
     const charge = payload.data.payment ?? payload.data.checkout;
     const now = new Date();
+    const plan = this.planForSubscriptionEvent(payload, subscription);
 
     await this.prisma.$transaction(async (tx) => {
       if (charge) {
@@ -393,6 +458,7 @@ export class BillingService {
             subscriptionId: subscription.id,
             method: sub.method,
             status: 'PAID',
+            plan,
             amount: this.centsToAmount(charge.amount),
             abacatepayChargeId: charge.id,
             paidAt: now,
@@ -404,23 +470,43 @@ export class BillingService {
         where: { id: subscription.id },
         data: {
           status: 'ACTIVE',
+          plan,
           abacatepaySubscriptionId: sub.id,
           cancelAtPeriodEnd: false,
-          currentPeriodEnd: nextPeriodEnd(subscription, now),
+          currentPeriodEnd: nextPeriodEnd(subscription.currentPeriodEnd, now, plan),
           expiryNoticeSentAt: null,
         },
       });
     });
   }
 
+  /**
+   * Plano de um evento subscription.*: o externalId do checkout (`userId` ou `userId:annual`)
+   * na primeira cobrança; nas renovações (externalId null) o plano já gravado para essa mesma
+   * assinatura; em último caso, o preço mais próximo do valor da assinatura.
+   */
+  private planForSubscriptionEvent(
+    payload: WebhookPayload,
+    subscription: Subscription,
+  ): BillingPlan {
+    const { subscription: sub, checkout, payment } = payload.data;
+    const ref = parseExternalId(checkout?.externalId ?? payment?.externalId);
+    if (ref) return ref.plan;
+    if (sub && subscription.abacatepaySubscriptionId === sub.id && subscription.plan) {
+      return subscription.plan;
+    }
+    return planFromAmount(sub?.amount ?? payment?.amount ?? 0, this.prices);
+  }
+
   private async onSubscriptionCancelled(payload: WebhookPayload): Promise<void> {
     const sub = payload.data.subscription;
     // Cancelamento manual (via /billing/cancel-subscription) já foi tratado de forma síncrona;
-    // só o cancelamento automático (esgotou as retentativas de cobrança) bloqueia aqui.
+    // só o cancelamento automático (esgotou as retentativas de cobrança) age aqui: a conta
+    // passa para o Grátis na hora — falta de pagamento não é motivo para bloquear.
     if (!sub || sub.cancelledDueTo !== 'max_payment_retries_exceeded') return;
     await this.prisma.subscription.updateMany({
       where: { abacatepaySubscriptionId: sub.id },
-      data: { status: 'BLOCKED', cancelAtPeriodEnd: true, currentPeriodEnd: new Date() },
+      data: { status: 'FREE', plan: null, cancelAtPeriodEnd: true, currentPeriodEnd: new Date() },
     });
   }
 
@@ -436,7 +522,7 @@ export class BillingService {
       });
       if (bySubscription) return bySubscription;
     }
-    const userId = checkout?.externalId ?? payment?.externalId;
+    const userId = parseExternalId(checkout?.externalId ?? payment?.externalId)?.userId;
     if (userId && UUID_RE.test(userId)) {
       const byUser = await this.prisma.subscription.findUnique({ where: { userId } });
       if (byUser) return byUser;
@@ -458,14 +544,6 @@ function hasActiveRecurrence(
 function paymentMethodOf(billing: WebhookBillingLike): 'PIX' | 'BOLETO' | 'CARD' {
   const method = billing.methods?.[0];
   return method === 'BOLETO' || method === 'CARD' ? method : 'PIX';
-}
-
-function nextPeriodEnd(subscription: Pick<Subscription, 'currentPeriodEnd'>, now: Date): Date {
-  const base =
-    subscription.currentPeriodEnd && subscription.currentPeriodEnd.getTime() > now.getTime()
-      ? subscription.currentPeriodEnd
-      : now;
-  return new Date(base.getTime() + CYCLE_DAYS * DAY_MS);
 }
 
 function isUniqueViolation(error: unknown): boolean {

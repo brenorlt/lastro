@@ -9,28 +9,33 @@ import { HeroSection } from "@/features/marketing/components/hero-section";
 import { HowItWorksSection } from "@/features/marketing/components/how-it-works-section";
 import { PricingSection } from "@/features/marketing/components/pricing-section";
 import { ProblemSection } from "@/features/marketing/components/problem-section";
+import { JsonLd } from "@/features/marketing/components/json-ld";
 import { SecuritySection } from "@/features/marketing/components/security-section";
+import { TestimonialsSection } from "@/features/marketing/components/testimonials-section";
+import { TRIAL_DAYS } from "@/features/marketing/data";
+import { pageMetadata } from "@/features/marketing/page-metadata";
+import { softwareApplicationJsonLd } from "@/features/marketing/structured-data";
 
-const TITLE = "Lastro — Saiba para onde vai cada real";
-const DESCRIPTION =
-  "Contas, cartões, orçamento, metas, reserva, investimentos e patrimônio numa tela só. Importe o extrato de qualquer banco, sem entregar a senha, e consulte tudo pelo Claude ou pelo Codex. 7 dias grátis, sem cartão.";
+const TITLE = "Lastro — Seu patrimônio líquido de verdade, numa tela só";
+const DESCRIPTION = `Contas, cartões, gastos e investimentos juntos, com as dívidas descontadas: veja quanto você realmente tem. Importe o extrato de qualquer banco sem entregar a senha. ${TRIAL_DAYS} dias grátis, sem cartão.`;
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
+export const metadata: Metadata = pageMetadata({
+  title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: { title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+  path: "/",
+  absoluteTitle: true,
+});
 
 /**
  * Ordem pensada para conversão: promessa + prova (hero) → compatibilidade (bancos) → dor →
- * produto → IA (conector MCP) → passos → comparação → objeção de segurança → preço → dúvidas → último empurrão.
+ * produto → IA (conector MCP) → passos → comparação → depoimentos (só se houver reais) → objeção de segurança →
+ * preço → dúvidas → último empurrão.
  * Tudo é Server Component; o único JS da página é header, analytics e consentimento.
  */
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={softwareApplicationJsonLd} />
       <HeroSection />
       <BankStrip />
       <ProblemSection />
@@ -38,6 +43,7 @@ export default function HomePage() {
       <AiConnectorSection />
       <HowItWorksSection />
       <ComparisonSection />
+      <TestimonialsSection />
       <SecuritySection />
       <PricingSection />
       <FaqSection />

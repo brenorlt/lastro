@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { FormAlert } from "@/components/ui/form-alert";
 import { useApiFormErrors } from "@/hooks/use-api-form-errors";
+import { trackSignUpStart } from "@/lib/analytics";
 import { authApi } from "../api";
 import { registerSchema, type RegisterInput } from "../schemas";
 import { CheckInbox } from "./check-inbox";
@@ -49,9 +50,15 @@ export function RegisterForm() {
   if (sentTo) return <CheckInbox email={sentTo} kind="verify" />;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      // Só campos contam: o foco no botão do Google (link) vira sign_up_start com method google.
+      onFocusCapture={(e) => e.target instanceof HTMLInputElement && trackSignUpStart("password")}
+      noValidate
+      className="space-y-5"
+    >
       {formError && <FormAlert>{formError.message}</FormAlert>}
-      <GoogleSignIn label="Criar conta com Google" />
+      <GoogleSignIn label="Criar conta com Google" intent="signup" />
       <Field label="Nome" error={errors.name?.message}>
         <Input autoComplete="name" {...register("name")} />
       </Field>
@@ -62,7 +69,7 @@ export function RegisterForm() {
         <PasswordInput autoComplete="new-password" {...register("password")} />
       </Field>
       <div className="space-y-1.5">
-        <label className="flex items-start gap-2.5 text-sm text-ink-2">
+        <label className="text-ink-2 flex items-start gap-2.5 text-sm">
           <input
             type="checkbox"
             className="mt-0.5 size-4 shrink-0 rounded-xs accent-(--accent)"
@@ -71,18 +78,18 @@ export function RegisterForm() {
           />
           <span>
             Li e aceito os{" "}
-            <Link href="/termos" className="font-medium text-accent hover:underline">
+            <Link href="/termos" className="text-accent font-medium hover:underline">
               Termos de uso
             </Link>{" "}
             e a{" "}
-            <Link href="/privacidade" className="font-medium text-accent hover:underline">
+            <Link href="/privacidade" className="text-accent font-medium hover:underline">
               Política de privacidade
             </Link>
             .
           </span>
         </label>
         {errors.acceptTerms && (
-          <p role="alert" className="text-xs text-negative">
+          <p role="alert" className="text-negative text-xs">
             {errors.acceptTerms.message}
           </p>
         )}
@@ -90,9 +97,9 @@ export function RegisterForm() {
       <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
         Criar conta
       </Button>
-      <p className="text-center text-sm text-ink-2">
+      <p className="text-ink-2 text-center text-sm">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-medium text-accent hover:underline">
+        <Link href="/entrar" className="text-accent font-medium hover:underline">
           Entrar
         </Link>
       </p>

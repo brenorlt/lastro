@@ -22,8 +22,8 @@ export const budgetsApi = {
 const refresh = (qc: QueryClient) =>
   Promise.all([qc.invalidateQueries({ queryKey: budgetKeys.all }), qc.invalidateQueries({ queryKey: ["dashboard"] })]);
 
-export function useBudgets(month: string) {
-  return useQuery({ queryKey: budgetKeys.month(month), queryFn: () => budgetsApi.list(month), placeholderData: (p) => p });
+export function useBudgets(month: string, options?: { enabled?: boolean }) {
+  return useQuery({ queryKey: budgetKeys.month(month), queryFn: () => budgetsApi.list(month), placeholderData: (p) => p, enabled: options?.enabled ?? true });
 }
 
 export function useBudgetSuggestions(month: string, enabled = true) {

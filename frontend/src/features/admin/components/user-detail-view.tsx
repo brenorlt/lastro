@@ -16,9 +16,10 @@ import { userMessage } from "@/services/api-error";
 import { PAYMENT_METHOD_LABEL, type BillingPaymentStatus, type SubscriptionStatus } from "@/types/admin";
 import { useAdminUser, useBlockUser, useGrantAccess, useUnblockUser } from "../api";
 
-const STATUS_TONE: Record<SubscriptionStatus, "positive" | "warning" | "negative"> = {
+const STATUS_TONE: Record<SubscriptionStatus, "positive" | "warning" | "negative" | "neutral"> = {
   ACTIVE: "positive",
   TRIALING: "warning",
+  FREE: "neutral",
   BLOCKED: "negative",
   CANCELLED: "negative",
 };
@@ -26,6 +27,7 @@ const STATUS_TONE: Record<SubscriptionStatus, "positive" | "warning" | "negative
 const STATUS_LABEL: Record<SubscriptionStatus, string> = {
   ACTIVE: "Ativo",
   TRIALING: "Em teste",
+  FREE: "Grátis",
   BLOCKED: "Bloqueado",
   CANCELLED: "Cancelado",
 };
