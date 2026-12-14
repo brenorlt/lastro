@@ -14,7 +14,7 @@ export function FinalCtaSection() {
         />
         <div aria-hidden className="bg-accent/50 absolute inset-x-[20%] bottom-0 h-px" />
         <div className="relative mx-auto max-w-3xl">
-          <p className="text-brass text-xs font-medium tracking-[0.16em] uppercase">Comece hoje</p>
+          <p className="text-ink-3 text-xs font-medium tracking-[0.16em] uppercase">Comece hoje</p>
           <h2 className="font-display text-ink mt-4 text-4xl leading-[1.05] tracking-[-0.02em] sm:text-6xl">
             Daqui a um ano, você vai agradecer por ter começado <span className="italic">hoje</span>.
           </h2>

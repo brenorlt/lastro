@@ -1,4 +1,5 @@
-import { EyeOff } from "lucide-react";
+import { ArrowRight, EyeOff } from "lucide-react";
+import Link from "next/link";
 import { SECURITY_POINTS } from "../data";
 import { SectionHeading } from "./section-heading";
 
@@ -14,9 +15,9 @@ export function SecuritySection() {
           <div>
             <SectionHeading
               align="left"
-              eyebrow="Segurança"
+              eyebrow="Segurança e privacidade"
               title="Seu banco continua só seu."
-              description="O Lastro nunca pede a senha do banco nem se conecta à sua conta. Você decide o que entra — e nós protegemos como isso é guardado e acessado."
+              description="O Lastro nunca pede a senha do banco nem se conecta à sua conta. Você decide o que entra, e a gente cuida de como isso é guardado, acessado e, quando você quiser, apagado."
             />
             <div className="reveal bg-positive-soft text-ink mt-8 flex items-start gap-3 rounded-xl p-4 text-sm">
               <EyeOff className="text-positive mt-0.5 size-5 shrink-0" aria-hidden />
@@ -25,6 +26,12 @@ export function SecuritySection() {
                 — para abrir o app no metrô ou numa reunião sem expor nada.
               </p>
             </div>
+            <Link
+              href="/privacidade"
+              className="text-accent reveal mt-6 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
+            >
+              Leia a política de privacidade completa <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2">
             {SECURITY_POINTS.map((s) => (

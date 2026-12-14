@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-
-const CONTACT_EMAIL = "brenotolentino.dev@gmail.com";
-const CNPJ = "54.798.718/0001-02";
+import { CNPJ, CONTACT_EMAIL } from "@/config/site";
 
 /** cta / nav viram data-cta / data-nav para o analytics da landing. */
 type FooterLink = { label: string; href: string; cta?: string; nav?: string };
@@ -32,7 +30,13 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Política de privacidade", href: "/privacidade" },
     ],
   },
-  { title: "Contato", links: [{ label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }] },
+  {
+    title: "Empresa",
+    links: [
+      { label: "Sobre o Lastro", href: "/sobre" },
+      { label: "Fale conosco", href: `mailto:${CONTACT_EMAIL}` },
+    ],
+  },
 ];
 
 export function MarketingFooter() {
@@ -43,7 +47,7 @@ export function MarketingFooter() {
           <div>
             <Logo />
             <p className="text-ink-2 mt-4 max-w-xs text-sm">
-              Gestão financeira pessoal para quem leva patrimônio a sério.
+              Contas, gastos e investimentos numa tela só, para você saber quanto realmente tem.
             </p>
           </div>
           {COLUMNS.map((c) => (
@@ -63,7 +67,10 @@ export function MarketingFooter() {
         </div>
         <div className="border-line text-ink-3 mt-12 flex flex-col gap-3 border-t pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} Lastro. Todos os direitos reservados. CNPJ {CNPJ}
+            © {new Date().getFullYear()} Lastro. Todos os direitos reservados. CNPJ {CNPJ} ·{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">
+              {CONTACT_EMAIL}
+            </a>
           </p>
           <p>O Lastro não é uma instituição financeira, corretora ou consultoria de investimentos.</p>
         </div>

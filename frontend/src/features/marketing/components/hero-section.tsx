@@ -2,7 +2,7 @@ import { ArrowRight, Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
-import { MONTHLY_PRICE, SIGNUP_CTA, TRIAL_DAYS } from "../data";
+import { SIGNUP_CTA, TRIAL_DAYS } from "../data";
 import { ProductMockup } from "./product-mockup";
 
 /** Respostas às objeções mais comuns, coladas no botão. */
@@ -12,7 +12,7 @@ const REASSURANCES = ["Sem cartão de crédito", "Sem conectar seu banco", "Canc
 const PROOF = [
   { value: "0", label: "senhas de banco pedidas a você" },
   { value: `${TRIAL_DAYS} dias`, label: "com tudo liberado, de graça" },
-  { value: `R$ ${MONTHLY_PRICE}`, label: "por mês depois, tudo incluso" },
+  { value: "R$ 0", label: "no plano Grátis depois, se não assinar" },
 ];
 
 export function HeroSection() {
@@ -45,14 +45,16 @@ export function HeroSection() {
             <ArrowRight className="size-3.5" aria-hidden />
           </a>
 
+          {/* Uma promessa só: o patrimônio líquido. Latão aqui porque o assunto é patrimônio. */}
           <h1 className="font-display text-ink mt-6 text-[2.6rem] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[4.25rem]">
-            Saiba para onde vai cada real.
-            <span className="text-brass block italic">E decida para onde vai o próximo.</span>
+            Seu patrimônio líquido
+            <span className="text-brass block italic">de verdade, numa tela só.</span>
           </h1>
 
           <p className="text-ink-2 mx-auto mt-6 max-w-2xl text-base sm:text-xl sm:leading-8">
-            Contas, cartões, metas, reserva e investimentos numa tela só. Importe o extrato do seu banco e veja o mês
-            inteiro em minutos — <span className="text-ink">sem planilha e sem entregar a senha do banco</span>.
+            O Lastro junta contas, cartões, gastos e investimentos e desconta as dívidas para mostrar quanto você
+            realmente tem. Importe o extrato do seu banco e veja tudo em minutos,{" "}
+            <span className="text-ink">sem planilha e sem entregar a senha do banco</span>.
           </p>
 
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -71,7 +73,7 @@ export function HeroSection() {
               data-nav="hero"
               className={cn(buttonVariants({ size: "lg", variant: "ghost" }), "h-14 px-6")}
             >
-              Ver o produto por dentro
+              Ver o painel por dentro
             </a>
           </div>
 

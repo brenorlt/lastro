@@ -125,102 +125,109 @@ function FloatingNote({
 }
 
 /**
- * Prévia do painel com dados ilustrativos. Server Component com os mesmos tokens e componentes
+ * Prévia do painel com valores fictícios, identificada como demonstração no selo e na legenda. Server Component com os mesmos tokens e componentes
  * de exibição do produto, mas gráficos em SVG puro — antes ela puxava o Recharts inteiro
  * (≈125 KB gzip) só para desenhar dois gráficos decorativos acima da dobra.
  */
 export function ProductMockup() {
   const spendTotal = SPENDING.reduce((s, c) => s + c.value, 0);
   return (
-    <div className="relative">
-      <FloatingNote
-        icon={Bell}
-        title="Orçamento de Lazer em 82%"
-        detail="Faltam R$ 180 até o limite do mês."
-        tone="bg-warning-soft text-warning"
-        className="float-slow bottom-40 -left-10 lg:-left-36"
-      />
-      <FloatingNote
-        icon={Target}
-        title="Meta “Viagem” no ritmo"
-        detail="R$ 640/mês leva você lá em dez/2027."
-        tone="bg-positive-soft text-positive"
-        className="float-slower -right-10 -bottom-6 lg:-right-36"
-      />
-      <FloatingNote
-        icon={CreditCard}
-        title="Fatura fecha em 3 dias"
-        detail="R$ 2.318,40 · 4 parcelas em aberto."
-        tone="bg-accent-soft text-accent"
-        className="float-slow -top-8 -right-6 lg:-right-14"
-      />
+    <div>
+      {/* Notas posicionadas em relação ao card; a legenda fica fora para não colidir com elas. */}
+      <div className="relative">
+        <FloatingNote
+          icon={Bell}
+          title="Orçamento de Lazer em 82%"
+          detail="Faltam R$ 180 até o limite do mês."
+          tone="bg-warning-soft text-warning"
+          className="float-slow bottom-40 -left-10 lg:-left-36"
+        />
+        <FloatingNote
+          icon={Target}
+          title="Meta “Viagem” no ritmo"
+          detail="R$ 640/mês leva você lá em dez/2027."
+          tone="bg-positive-soft text-positive"
+          className="float-slower -right-10 -bottom-6 lg:-right-36"
+        />
+        <FloatingNote
+          icon={CreditCard}
+          title="Fatura fecha em 3 dias"
+          detail="R$ 2.318,40 · 4 parcelas em aberto."
+          tone="bg-accent-soft text-accent"
+          className="float-slow -top-8 -right-6 lg:-right-14"
+        />
 
-      <Card
-        className="ring-line overflow-hidden shadow-lg ring-1"
-        role="img"
-        aria-label="Prévia do painel do Lastro com dados ilustrativos: patrimônio crescendo, reserva e gastos por categoria"
-      >
-        <div className="border-line bg-surface-sunken/50 flex items-center gap-1.5 border-b px-4 py-3">
-          <span className="bg-line-strong size-2.5 rounded-full" />
-          <span className="bg-line-strong size-2.5 rounded-full" />
-          <span className="bg-line-strong size-2.5 rounded-full" />
-          <span className="text-2xs text-ink-3 ml-3">lastro.app/painel</span>
-          <Badge tone="outline" className="ml-auto">
-            Dados ilustrativos
-          </Badge>
-        </div>
-        <div className="p-4 sm:p-8">
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-end">
-            <NetWorthHero netWorth={228750.42} assets={271900} liabilities={43150} change={25.4} />
-            <div className="hidden lg:block">
-              <NetWorthChart />
+        <Card
+          className="ring-line overflow-hidden shadow-lg ring-1"
+          role="img"
+          aria-label="Demonstração do painel do Lastro com valores fictícios: patrimônio líquido crescendo, reserva e gastos por categoria"
+        >
+          <div className="border-line bg-surface-sunken/50 flex items-center gap-1.5 border-b px-4 py-3">
+            <span className="bg-line-strong size-2.5 rounded-full" />
+            <span className="bg-line-strong size-2.5 rounded-full" />
+            <span className="bg-line-strong size-2.5 rounded-full" />
+            <span className="text-2xs text-ink-3 ml-3">lastrofinance.com/painel</span>
+            <Badge tone="outline" className="ml-auto">
+              Demonstração
+            </Badge>
+          </div>
+          <div className="p-4 sm:p-8">
+            <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-end">
+              <NetWorthHero netWorth={228750.42} assets={271900} liabilities={43150} change={25.4} />
+              <div className="hidden lg:block">
+                <NetWorthChart />
+              </div>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-4">
+              <MiniStat label="Saldo disponível" value={18420.1} icon={Wallet} />
+              <MiniStat label="Receitas do mês" value={14200} icon={ArrowDownLeft} flow="income" />
+              <MiniStat
+                label="Despesas do mês"
+                value={9150}
+                icon={ArrowUpRight}
+                footer={<Delta value={-16.1} inverse suffix="vs. agosto" />}
+              />
+              <MiniStat
+                label="Investimentos"
+                value={186300}
+                icon={TrendingUp}
+                footer={<Delta value={1.2} suffix="no mês" />}
+              />
+            </div>
+            <div className="mt-4 hidden gap-4 sm:grid sm:grid-cols-2">
+              <Card className="p-5">
+                <p className="text-ink flex items-center gap-2 text-sm font-medium">
+                  <Shield className="text-ink-3 size-4" aria-hidden /> Reserva de emergência
+                </p>
+                <Amount value={42000} className="text-ink mt-3 block text-2xl font-semibold" />
+                <p className="text-ink-3 mt-1 text-xs">de {formatCurrency(60780)} · cobre 4,1 de 6 meses</p>
+                <Progress value={42000} max={60780} tone="brass" className="mt-4" label="Progresso da reserva" />
+              </Card>
+              <Card className="p-5">
+                <p className="text-ink text-sm font-medium">Para onde foi o dinheiro em setembro</p>
+                <div className="mt-4 flex h-2.5 overflow-hidden rounded-full" aria-hidden>
+                  {SPENDING.map((c) => (
+                    <span key={c.label} style={{ width: `${(c.value / spendTotal) * 100}%`, background: c.color }} />
+                  ))}
+                </div>
+                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                  {SPENDING.map((c) => (
+                    <li key={c.label} className="flex items-center gap-2">
+                      <span className="size-2 shrink-0 rounded-full" style={{ background: c.color }} aria-hidden />
+                      <span className="text-ink-2 truncate">{c.label}</span>
+                      <span className="num text-ink ml-auto">{formatCurrency(c.value)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             </div>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-4">
-            <MiniStat label="Saldo disponível" value={18420.1} icon={Wallet} />
-            <MiniStat label="Receitas do mês" value={14200} icon={ArrowDownLeft} flow="income" />
-            <MiniStat
-              label="Despesas do mês"
-              value={9150}
-              icon={ArrowUpRight}
-              footer={<Delta value={-16.1} inverse suffix="vs. agosto" />}
-            />
-            <MiniStat
-              label="Investimentos"
-              value={186300}
-              icon={TrendingUp}
-              footer={<Delta value={1.2} suffix="no mês" />}
-            />
-          </div>
-          <div className="mt-4 hidden gap-4 sm:grid sm:grid-cols-2">
-            <Card className="p-5">
-              <p className="text-ink flex items-center gap-2 text-sm font-medium">
-                <Shield className="text-ink-3 size-4" aria-hidden /> Reserva de emergência
-              </p>
-              <Amount value={42000} className="text-ink mt-3 block text-2xl font-semibold" />
-              <p className="text-ink-3 mt-1 text-xs">de {formatCurrency(60780)} · cobre 4,1 de 6 meses</p>
-              <Progress value={42000} max={60780} tone="brass" className="mt-4" label="Progresso da reserva" />
-            </Card>
-            <Card className="p-5">
-              <p className="text-ink text-sm font-medium">Para onde foi o dinheiro em setembro</p>
-              <div className="mt-4 flex h-2.5 overflow-hidden rounded-full" aria-hidden>
-                {SPENDING.map((c) => (
-                  <span key={c.label} style={{ width: `${(c.value / spendTotal) * 100}%`, background: c.color }} />
-                ))}
-              </div>
-              <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-                {SPENDING.map((c) => (
-                  <li key={c.label} className="flex items-center gap-2">
-                    <span className="size-2 shrink-0 rounded-full" style={{ background: c.color }} aria-hidden />
-                    <span className="text-ink-2 truncate">{c.label}</span>
-                    <span className="num text-ink ml-auto">{formatCurrency(c.value)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      </div>
+      <p className="text-ink-3 mt-4 text-center text-xs">
+        Painel de demonstração com valores fictícios. No seu, os números vêm das contas, extratos e investimentos que
+        você cadastra.
+      </p>
     </div>
   );
 }

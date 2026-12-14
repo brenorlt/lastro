@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { CONTACT_EMAIL } from "@/config/site";
 import { FAQS } from "../data";
 import { SectionHeading } from "./section-heading";
 
@@ -19,10 +20,10 @@ export function FaqSection() {
           description={
             <>
               Ficou alguma dúvida? Escreva para{" "}
-              <a href="mailto:brenotolentino.dev@gmail.com" className="text-accent underline-offset-4 hover:underline">
-                nosso e-mail
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent underline-offset-4 hover:underline">
+                {CONTACT_EMAIL}
               </a>
-              . Respondemos rápido.
+              .
             </>
           }
         />
