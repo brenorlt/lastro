@@ -20,6 +20,7 @@ const TOPICS: { key: TopicKey; label: string; description: string }[] = [
   { key: "recurring", label: "Lançamentos recorrentes", description: "Quando um recorrente for criado automaticamente" },
   { key: "newTransactions", label: "Novas movimentações", description: "A cada lançamento registrado" },
   { key: "weeklySummary", label: "Resumo semanal", description: "Um panorama da semana, toda segunda-feira" },
+  { key: "productTips", label: "Dicas do Lastro", description: "Sugestões por e-mail para aproveitar o teste grátis" },
 ];
 
 async function save(next: NotificationPrefs, patch: Parameters<typeof profileApi.update>[0]["notificationPrefs"]) {

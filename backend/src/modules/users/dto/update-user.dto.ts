@@ -78,6 +78,11 @@ export class NotificationPrefsPatchDto {
   @ValidateIf(unlessUndefined)
   @IsBoolean(message('Valor inválido'))
   weeklySummary?: boolean;
+
+  @ApiPropertyOptional()
+  @ValidateIf(unlessUndefined)
+  @IsBoolean(message('Valor inválido'))
+  productTips?: boolean;
 }
 
 export class UpdateUserDto {

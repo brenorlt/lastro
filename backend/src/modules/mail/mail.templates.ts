@@ -1,5 +1,5 @@
 import { LASTRO_LOGO_CONTENT_ID } from './mail-logo.js';
-import type { MailKind } from './mail.types.js';
+import type { MailKind, MailParams, MailPrices } from './mail.types.js';
 
 interface Rendered {
   subject: string;
@@ -19,7 +19,13 @@ const SERIF = "Georgia,'Times New Roman',serif";
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function layout(title: string, paragraphs: string[], action?: { label: string; url: string }) {
+function layout(
+  title: string,
+  paragraphs: string[],
+  action?: { label: string; url: string },
+  /** Nota pequena depois do botão (ex.: por que a pessoa recebe e como parar). */
+  footnote?: string,
+) {
   const body = paragraphs
     .map(
       (p) =>
@@ -28,6 +34,9 @@ function layout(title: string, paragraphs: string[], action?: { label: string; u
     .join('');
   const button = action
     ? `<p style="margin:32px 0 16px"><a href="${escapeHtml(action.url)}" style="display:inline-block;background:${INK};color:#ffffff;font-size:16px;font-weight:600;padding:16px 32px;border-radius:10px;text-decoration:none">${escapeHtml(action.label)}</a></p><p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:${INK_3}">Se o botão não funcionar, copie e cole este endereço no navegador:<br><span style="word-break:break-all">${escapeHtml(action.url)}</span></p>`
+    : '';
+  const note = footnote
+    ? `<p style="margin:24px 0 8px;font-size:13px;line-height:1.6;color:${INK_3}">${escapeHtml(footnote)}</p>`
     : '';
   return `<!doctype html>
 <html lang="pt-BR">
@@ -52,7 +61,7 @@ function layout(title: string, paragraphs: string[], action?: { label: string; u
             <tr>
               <td style="padding:36px 40px 8px">
                 <h1 style="margin:0 0 24px;font-family:${SERIF};font-size:26px;line-height:1.35;font-weight:600;color:${INK}">${escapeHtml(title)}</h1>
-                ${body}${button}
+                ${body}${button}${note}
               </td>
             </tr>
             <tr>
@@ -75,17 +84,30 @@ function layout(title: string, paragraphs: string[], action?: { label: string; u
 </html>`;
 }
 
-export function renderMail(
-  kind: MailKind,
-  params: {
-    name?: string;
-    link?: string;
-    appUrl: string;
-    title?: string;
-    text?: string;
-    days?: number;
-  },
-): Rendered {
+const brl = (cents: number) =>
+  (cents / 100)
+    .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    .replace(/\u00a0/g, ' ');
+
+/** "R$ 175,00 por ano: R$ 14,58 por mês, cerca de R$ 0,48 por dia" — tudo derivado do preço. */
+function annualPitch(prices: MailPrices): string {
+  const perMonth = Math.round(prices.annualCents / 12);
+  const perDay = Math.round(prices.annualCents / 365);
+  return `No Anual, o Lastro sai por ${brl(prices.annualCents)} por ano: ${brl(perMonth)} por mês, cerca de ${brl(perDay)} por dia. No Mensal, ${brl(prices.monthlyCents)} por mês.`;
+}
+
+// Rodapé das dicas do teste grátis: diz por que a pessoa recebe e como parar.
+const TIPS_FOOTER =
+  'Você recebe esta dica porque começou o teste grátis do Lastro. Para não receber mais, desligue "Dicas do Lastro" em Perfil e preferências › Notificações.';
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  });
+
+export function renderMail(kind: MailKind, params: MailParams & { appUrl: string }): Rendered {
   const greeting = params.name ? `Olá, ${params.name}!` : 'Olá!';
 
   switch (kind) {
@@ -186,6 +208,102 @@ export function renderMail(
         subject: 'Sua conta do Lastro passou para o plano Grátis',
         text: `${lines.join('\n\n')}\n\n${billingUrl}`,
         html: layout('Você está no plano Grátis', lines, { label: 'Ver planos', url: billingUrl }),
+      };
+    }
+    case 'TRIAL_IMPORT_NUDGE': {
+      const url = `${params.appUrl}/lancamentos/importar`;
+      const lines = [
+        greeting,
+        'Sua conta no Lastro está pronta. O jeito mais rápido de ver o seu mês organizado é importar o extrato do banco.',
+        'Baixe o arquivo OFX ou CSV no app ou no site do seu banco e envie no Lastro. As categorias vêm sugeridas, possíveis duplicatas aparecem marcadas e você revisa tudo antes de confirmar.',
+        'Sem a senha do banco: o Lastro não se conecta à sua conta bancária.',
+      ];
+      return {
+        subject: 'Seu mês organizado a partir do extrato',
+        text: `${lines.join('\n\n')}\n\n${url}\n\n${TIPS_FOOTER}`,
+        html: layout(
+          'Comece pelo extrato do banco',
+          lines,
+          {
+            label: 'Importar extrato',
+            url,
+          },
+          TIPS_FOOTER,
+        ),
+      };
+    }
+    case 'TRIAL_CONNECTOR': {
+      const url = `${params.appUrl}/conectar-claude`;
+      const lines = [
+        greeting,
+        'Seus lançamentos já estão no Lastro. Com o conector, você consulta e registra tudo numa conversa com o Claude ou com o Codex, em português.',
+        'Por exemplo: "Quanto gastei com delivery este mês?", "Lança R$ 48,90 de iFood no cartão" ou "Estou no ritmo da minha meta?".',
+        'Você autoriza uma vez e desconecta quando quiser.',
+      ];
+      return {
+        subject: 'Pergunte ao Claude quanto você gastou este mês',
+        text: `${lines.join('\n\n')}\n\n${url}\n\n${TIPS_FOOTER}`,
+        html: layout(
+          'Use o Lastro pelo Claude ou pelo Codex',
+          lines,
+          {
+            label: 'Conectar ao Claude',
+            url,
+          },
+          TIPS_FOOTER,
+        ),
+      };
+    }
+    case 'TRIAL_LAST_DAY': {
+      const url = `${params.appUrl}/assinatura`;
+      const lines = [
+        greeting,
+        'Seu teste grátis do Lastro termina nas próximas 24 horas. Depois disso, sua conta passa para o plano Grátis, e nada do que você cadastrou é apagado.',
+        ...(params.prices ? [annualPitch(params.prices)] : []),
+        'Dá para pagar com Pix, boleto ou cartão, sem fidelidade.',
+      ];
+      return {
+        subject: 'Último dia do seu teste grátis no Lastro',
+        text: `${lines.join('\n\n')}\n\n${url}\n\n${TIPS_FOOTER}`,
+        html: layout(
+          'Seu teste grátis está acabando',
+          lines,
+          {
+            label: 'Escolher meu plano',
+            url,
+          },
+          TIPS_FOOTER,
+        ),
+      };
+    }
+    case 'PAYMENT_PENDING': {
+      const payment = params.payment;
+      const billingUrl = `${params.appUrl}/assinatura`;
+      const plan = payment?.plan === 'ANNUAL' ? 'Anual' : 'Mensal';
+      const amount = payment ? ` (${brl(payment.amountCents)})` : '';
+      const boletoOpen = payment?.method === 'BOLETO' && payment.boletoUrl && payment.boletoDueAt;
+      const howTo =
+        payment?.method === 'PIX'
+          ? 'O código Pix vale só por alguns minutos. Para pagar, gere um código novo na página de assinatura: leva um clique.'
+          : boletoOpen
+            ? `Seu boleto vence em ${formatDate(payment.boletoDueAt!)}. Depois de pago, ele pode levar alguns dias úteis para ser compensado.`
+            : 'Para concluir, volte à página de assinatura e escolha Pix, boleto ou cartão.';
+      const lines = [
+        greeting,
+        `Você começou a assinar o Lastro ${plan}${amount}, mas o pagamento não foi concluído.`,
+        howTo,
+        'Se você já pagou, pode ignorar este e-mail.',
+      ];
+      const action = boletoOpen
+        ? { label: 'Ver boleto', url: payment.boletoUrl! }
+        : { label: 'Concluir pagamento', url: billingUrl };
+      return {
+        subject:
+          payment?.reminder === 'second'
+            ? 'Lembrete: sua assinatura do Lastro está esperando'
+            : 'Seu pagamento do Lastro não foi concluído',
+        text: `${lines.join('\n\n')}\n\n${action.url}`,
+        html: layout('Faltou concluir o pagamento', lines, action),
       };
     }
   }

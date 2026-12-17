@@ -33,6 +33,7 @@ import { GoalsModule } from './modules/goals/goals.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ImportsModule } from './modules/imports/imports.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { LifecycleModule } from './modules/lifecycle/lifecycle.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { MarketModule } from './modules/market/market.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -59,6 +60,7 @@ import { TransactionsModule } from './modules/transactions/transactions.module.j
     AuthModule,
     HealthModule,
     BillingModule,
+    LifecycleModule,
     UsersModule,
     AdminModule,
     FunnelModule,

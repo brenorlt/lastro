@@ -15,6 +15,8 @@ export class NotificationPrefsDto {
   @ApiProperty({ example: false }) newTransactions: boolean;
   @ApiProperty({ example: true }) recurring: boolean;
   @ApiProperty({ example: false }) weeklySummary: boolean;
+  @ApiProperty({ example: true, description: 'Dicas por e-mail durante o teste grátis' })
+  productTips: boolean;
 }
 
 export class UserDto {

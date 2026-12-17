@@ -2,7 +2,12 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AppConfigService } from '../../config/app-config.service.js';
 import { LASTRO_LOGO_CONTENT_ID, LASTRO_LOGO_PNG_BASE64 } from './mail-logo.js';
 import { renderMail } from './mail.templates.js';
-import { MAIL_TRANSPORT, type MailKind, type MailTransport } from './mail.types.js';
+import {
+  MAIL_TRANSPORT,
+  type MailKind,
+  type MailParams,
+  type MailTransport,
+} from './mail.types.js';
 
 const LOGO_ATTACHMENT = {
   filename: 'lastro.png',
@@ -24,11 +29,7 @@ export class MailService {
    * Envia um e-mail transacional. Falhas são registradas e não propagadas: fluxos
    * anti-enumeração (cadastro, esqueci a senha) devem responder igual em qualquer caso.
    */
-  async send(
-    kind: MailKind,
-    to: string,
-    params: { name?: string; link?: string; title?: string; text?: string; days?: number } = {},
-  ) {
+  async send(kind: MailKind, to: string, params: MailParams = {}) {
     const rendered = renderMail(kind, { ...params, appUrl: this.appUrl });
     try {
       await this.transport.send({

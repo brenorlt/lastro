@@ -14,6 +14,8 @@ export type NotificationPrefs = {
   newTransactions: boolean;
   recurring: boolean;
   weeklySummary: boolean;
+  /** Dicas por e-mail durante o teste grátis (só e-mail; não gera aviso no app). */
+  productTips: boolean;
 };
 
 export type NotificationPrefsPatch = Partial<Omit<NotificationPrefs, 'channels'>> & {
@@ -30,6 +32,7 @@ export const DEFAULT_NOTIFICATION_PREFS: Readonly<NotificationPrefs> = Object.fr
   newTransactions: false,
   recurring: true,
   weeklySummary: false,
+  productTips: true,
 });
 
 const TOPIC_KEYS = [
@@ -41,6 +44,7 @@ const TOPIC_KEYS = [
   'newTransactions',
   'recurring',
   'weeklySummary',
+  'productTips',
 ] as const;
 const CHANNEL_KEYS = ['inApp', 'email'] as const;
 

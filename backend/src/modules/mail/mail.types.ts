@@ -5,7 +5,39 @@ export type MailKind =
   | 'PASSWORD_CHANGED'
   | 'NOTIFICATION'
   | 'SUBSCRIPTION_EXPIRING_SOON'
-  | 'SUBSCRIPTION_EXPIRED';
+  | 'SUBSCRIPTION_EXPIRED'
+  | 'TRIAL_IMPORT_NUDGE'
+  | 'TRIAL_CONNECTOR'
+  | 'TRIAL_LAST_DAY'
+  | 'PAYMENT_PENDING';
+
+/** Preços em centavos, para os e-mails que citam o plano (vêm da configuração de cobrança). */
+export interface MailPrices {
+  monthlyCents: number;
+  annualCents: number;
+}
+
+/** Pagamento que ficou pendente (Pix, boleto ou cartão), para o lembrete. */
+export interface MailPendingPayment {
+  method: 'PIX' | 'BOLETO' | 'CARD';
+  plan: 'MONTHLY' | 'ANNUAL';
+  amountCents: number;
+  /** Boleto ainda válido: link e vencimento. */
+  boletoUrl?: string;
+  boletoDueAt?: Date;
+  /** Segundo lembrete (muda só o assunto). */
+  reminder?: 'first' | 'second';
+}
+
+export interface MailParams {
+  name?: string;
+  link?: string;
+  title?: string;
+  text?: string;
+  days?: number;
+  prices?: MailPrices;
+  payment?: MailPendingPayment;
+}
 
 /** Anexo inline (referenciado no HTML via `cid:contentId`), ex.: o logo no cabeçalho. */
 export interface MailAttachment {

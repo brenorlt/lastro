@@ -12,6 +12,7 @@ export interface NotificationPrefs {
   newTransactions: boolean;
   recurring: boolean;
   weeklySummary: boolean;
+  productTips: boolean;
 }
 
 export type Currency = "BRL" | "USD" | "EUR";

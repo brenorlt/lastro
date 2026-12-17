@@ -52,6 +52,7 @@ describe('Users (e2e)', () => {
         newTransactions: false,
         recurring: true,
         weeklySummary: false,
+        productTips: true,
       });
     });
 

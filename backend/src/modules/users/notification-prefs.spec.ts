@@ -13,6 +13,7 @@ describe('mergeNotificationPrefs', () => {
       newTransactions: false,
       recurring: true,
       weeklySummary: false,
+      productTips: true,
     });
     expect(mergeNotificationPrefs(null)).toEqual(DEFAULT_NOTIFICATION_PREFS);
   });
