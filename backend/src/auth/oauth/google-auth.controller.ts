@@ -90,7 +90,7 @@ export class GoogleAuthController {
       // ?cadastro=google: só aqui se sabe que a conta é nova — o frontend conta o sign_up no GA.
       const destination = result.isNewUser
         ? '/onboarding?cadastro=google'
-        : result.payload.user.onboardingCompleted
+        : result.payload.user.onboardingCompleted || result.payload.user.onboardingSkipped
           ? (flow.next ?? '/painel')
           : '/onboarding';
       res.redirect(302, this.appUrl(destination));

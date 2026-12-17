@@ -300,6 +300,8 @@ model User {
   theme                 Theme     @default(SYSTEM)
   notificationPrefs     Json      @default("{}") @map("notification_prefs")
   onboardingCompletedAt DateTime? @map("onboarding_completed_at") @db.Timestamptz(3)
+  // Pulou o onboarding: não volta a ser mandado para ele, mas pode fazê-lo depois.
+  onboardingSkippedAt   DateTime? @map("onboarding_skipped_at") @db.Timestamptz(3)
   // Respostas brutas do onboarding (renda, gastos, categorias principais) para insights.
   onboardingAnswers     Json?     @map("onboarding_answers")
   // Premissas do planejamento (horizonte, retorno, crescimento…). null = padrões.

@@ -35,7 +35,7 @@ export function LoginForm({ next, notice, error }: { next?: string; notice?: str
     setFormError(null);
     try {
       const { user } = await authApi.login(values);
-      const fallback = user.onboardingCompleted ? "/painel" : "/onboarding";
+      const fallback = user.onboardingCompleted || user.onboardingSkipped ? "/painel" : "/onboarding";
       router.replace(safeRedirect(next, fallback));
     } catch (err) {
       handle(err);

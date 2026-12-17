@@ -176,6 +176,7 @@ describe('Auth (e2e)', () => {
         theme: 'SYSTEM',
         role: 'USER',
         onboardingCompleted: false,
+        onboardingSkipped: false,
         notificationPrefs: expect.objectContaining({ channels: { inApp: true, email: true } }),
         createdAt: expect.any(String),
       });

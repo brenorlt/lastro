@@ -12,6 +12,9 @@ interface UiState {
   /** Pessoa fechou o convite "Use o Lastro pelo Claude" do painel. */
   claudePromoDismissed: boolean;
   dismissClaudePromo: () => void;
+  /** Pessoa fechou o convite "Monte sua primeira visão financeira" (onboarding) do painel. */
+  onboardingInviteDismissed: boolean;
+  dismissOnboardingInvite: () => void;
   togglePrivacy: () => void;
   toggleSidebar: () => void;
   setCommandOpen: (open: boolean) => void;
@@ -27,6 +30,8 @@ export const useUiStore = create<UiState>()(
       dismissSetup: () => set({ setupDismissed: true }),
       claudePromoDismissed: false,
       dismissClaudePromo: () => set({ claudePromoDismissed: true }),
+      onboardingInviteDismissed: false,
+      dismissOnboardingInvite: () => set({ onboardingInviteDismissed: true }),
       togglePrivacy: () => set((s) => ({ privacyMode: !s.privacyMode })),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setCommandOpen: (commandOpen) => set({ commandOpen }),
@@ -34,11 +39,12 @@ export const useUiStore = create<UiState>()(
     {
       name: "lastro-ui",
       storage: createJSONStorage(() => window.localStorage),
-      partialize: ({ privacyMode, sidebarCollapsed, setupDismissed, claudePromoDismissed }) => ({
+      partialize: ({ privacyMode, sidebarCollapsed, setupDismissed, claudePromoDismissed, onboardingInviteDismissed }) => ({
         privacyMode,
         sidebarCollapsed,
         setupDismissed,
         claudePromoDismissed,
+        onboardingInviteDismissed,
       }),
       // Reidratado no AppShell após montar, evitando divergência de hidratação.
       skipHydration: true,

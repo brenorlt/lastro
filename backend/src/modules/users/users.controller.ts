@@ -77,7 +77,11 @@ export class UsersController {
   @Post('me/onboarding/skip')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Pula o onboarding (marca como concluído)' })
+  @ApiOperation({
+    summary: 'Pula o onboarding sem concluí-lo',
+    description:
+      'A pessoa deixa de ser mandada para o onboarding ao entrar e pode fazê-lo depois. Idempotente.',
+  })
   @ApiEnvelope(UserDto)
   @ApiErrors(ErrorCode.ONBOARDING_ALREADY_COMPLETED)
   skipOnboarding(@CurrentUser() user: AuthUser): Promise<UserDto> {

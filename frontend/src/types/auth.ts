@@ -31,6 +31,8 @@ export interface User {
   timezone: string;
   theme: ThemePreference;
   onboardingCompleted: boolean;
+  /** Pulou o onboarding e ainda não o fez; pode fazê-lo quando quiser. */
+  onboardingSkipped: boolean;
   notificationPrefs: NotificationPrefs;
   role: UserRole;
   createdAt: string;

@@ -1,6 +1,7 @@
 "use client";
 
 import { Flag, Info, RotateCcw } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LineChart } from "@/components/charts/charts";
 import { ChartCard } from "@/components/charts/chart-card";
@@ -122,7 +123,7 @@ export function PlanningView() {
           <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           {b.dataQuality === "ONBOARDING"
             ? "Renda e despesas vêm das respostas do onboarding. Com alguns meses de lançamentos, a projeção passa a usar seus números reais."
-            : "Ainda não há renda e despesas registradas. Registre lançamentos ou faça o onboarding para uma projeção útil."}
+            : <span>Ainda não há renda e despesas registradas. Registre lançamentos ou <Link href="/onboarding" className="font-medium underline underline-offset-2">faça o onboarding</Link> para uma projeção útil.</span>}
         </div>
       )}
 

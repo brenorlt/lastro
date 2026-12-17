@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight, CalendarClock, Compass, Shield, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, CalendarClock, Compass, Shield, TrendingUp, Wallet, X } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { NetWorthHero } from "@/components/finance/net-worth-hero";
 import { StatTile } from "@/components/finance/stat-tile";
+import { IconButton } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { Progress } from "@/components/ui/progress";
@@ -55,6 +56,8 @@ export function DashboardView() {
   const dismissSetup = useUiStore((s) => s.dismissSetup);
   const claudePromoDismissed = useUiStore((s) => s.claudePromoDismissed);
   const dismissClaudePromo = useUiStore((s) => s.dismissClaudePromo);
+  const onboardingInviteDismissed = useUiStore((s) => s.onboardingInviteDismissed);
+  const dismissOnboardingInvite = useUiStore((s) => s.dismissOnboardingInvite);
   const connections = useConnections();
   const [month, setMonth] = useState<MonthRef>(currentMonth);
   const query = useDashboard(ym(month));
@@ -102,8 +105,9 @@ export function DashboardView() {
         )}
       </div>
 
-      {user && !user.onboardingCompleted && (
-        <Card className="mb-8 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      {/* O onboarding é opcional: quem pulou pode fazê-lo por aqui, ou fechar o convite de vez. */}
+      {user && !user.onboardingCompleted && !onboardingInviteDismissed && (
+        <Card className="relative mb-8 flex flex-col gap-4 p-5 pr-12 sm:flex-row sm:items-center sm:justify-between sm:p-6 sm:pr-14">
           <div className="flex items-start gap-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brass-soft text-brass"><Compass className="size-5" aria-hidden /></span>
             <div>
@@ -112,6 +116,9 @@ export function DashboardView() {
             </div>
           </div>
           <Link href="/onboarding" className={buttonVariants({ className: "shrink-0" })}>Começar <ArrowRight aria-hidden /></Link>
+          <IconButton label="Fechar convite" size="icon-sm" onClick={dismissOnboardingInvite} className="absolute right-3 top-3">
+            <X />
+          </IconButton>
         </Card>
       )}
 

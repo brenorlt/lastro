@@ -154,12 +154,31 @@ describe('Onboarding (e2e)', () => {
     expect(await ctx.prisma.account.count({ where: { userId: user.id } })).toBe(1);
   });
 
-  it('skip marca como concluído', async () => {
+  it('skip não conclui: dá para pular de novo e fazer o onboarding depois', async () => {
     const { client } = await quickUser(ctx, 'onboarding-skip');
+    type Flags = { data: { onboardingCompleted: boolean; onboardingSkipped: boolean } };
     const res = await client.post('/api/users/me/onboarding/skip').expect(200);
-    expect((res.body as { data: { onboardingCompleted: boolean } }).data.onboardingCompleted).toBe(
-      true,
-    );
+    expect((res.body as Flags).data).toMatchObject({
+      onboardingCompleted: false,
+      onboardingSkipped: true,
+    });
+    // Pular de novo (ex.: abriu o onboarding pelo convite e desistiu) não é erro.
+    await client.post('/api/users/me/onboarding/skip').expect(200);
+
+    const done = await client
+      .post('/api/users/me/onboarding')
+      .send({
+        monthlyIncome: '1000.00',
+        monthlyExpenses: '500.00',
+        topExpenseCategoryIds: [],
+        cashBalance: '0',
+        emergencyMonths: 6,
+      })
+      .expect(201);
+    expect((done.body as { data: { user: Flags['data'] } }).data.user).toMatchObject({
+      onboardingCompleted: true,
+      onboardingSkipped: false,
+    });
     await client.post('/api/users/me/onboarding/skip').expect(409);
   });
 

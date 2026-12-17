@@ -16,6 +16,7 @@ import { toast } from "@/components/ui/toaster";
 import { formatCurrency, formatPercent, toNumber } from "@/lib/format";
 import { useTour } from "@/features/tour/store";
 import { ApiError, userMessage } from "@/services/api-error";
+import { useAuthStore } from "@/stores/auth-store";
 import { onboardingApi, type OnboardingSummary } from "../api";
 import { INITIAL_ANSWERS, canContinue, toInput, type Answers } from "../model";
 import { CashStep, DebtsStep, EmergencyStep, ExpensesStep, GoalStep, IncomeStep, InvestmentsStep } from "./onboarding-steps";
@@ -95,13 +96,15 @@ export function OnboardingWizard() {
 
   const skip = async () => {
     setSkipping(true);
+    // Quem já tinha pulado e voltou pelo convite do painel já viu o tour.
+    const firstSkip = !useAuthStore.getState().user?.onboardingSkipped;
     try {
       await onboardingApi.skip();
     } catch {
       // Sem bloqueio: pular nunca deve prender a pessoa aqui.
     } finally {
       // Mesmo sem os números, o tour apresenta onde fica cada coisa.
-      useTour.getState().start();
+      if (firstSkip) useTour.getState().start();
       router.replace("/painel");
     }
   };

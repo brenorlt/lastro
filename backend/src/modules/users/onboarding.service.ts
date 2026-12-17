@@ -188,14 +188,20 @@ export class OnboardingService {
     };
   }
 
-  /** Pula o onboarding (marca como concluído para não redirecionar de novo). */
+  /**
+   * Pula o onboarding sem concluí-lo: a pessoa não é mais mandada para ele ao entrar,
+   * mas pode fazê-lo depois (o painel mantém o convite). Pular de novo não muda nada.
+   */
   async skip(userId: string): Promise<UserDto> {
-    const { count } = await this.prisma.user.updateMany({
-      where: { id: userId, onboardingCompletedAt: null },
-      data: { onboardingCompletedAt: new Date() },
-    });
-    if (count !== 1) throw new AppException(ErrorCode.ONBOARDING_ALREADY_COMPLETED);
-    return toUserDto(await this.prisma.user.findUniqueOrThrow({ where: { id: userId } }));
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (user.onboardingCompletedAt) throw new AppException(ErrorCode.ONBOARDING_ALREADY_COMPLETED);
+    if (user.onboardingSkippedAt) return toUserDto(user);
+    return toUserDto(
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { onboardingSkippedAt: new Date() },
+      }),
+    );
   }
 
   private async assertExpenseCategories(userId: string, ids: string[]): Promise<void> {

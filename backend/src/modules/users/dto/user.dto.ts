@@ -30,6 +30,8 @@ export class UserDto {
   @ApiProperty({ example: 'America/Sao_Paulo' }) timezone: string;
   @ApiProperty({ enum: ['SYSTEM', 'LIGHT', 'DARK'] }) theme: 'SYSTEM' | 'LIGHT' | 'DARK';
   @ApiProperty() onboardingCompleted: boolean;
+  @ApiProperty({ description: 'Pulou o onboarding e ainda não o fez; pode fazê-lo quando quiser.' })
+  onboardingSkipped: boolean;
   @ApiProperty({ enum: ['USER', 'ADMIN'] }) role: 'USER' | 'ADMIN';
   @ApiProperty({ type: NotificationPrefsDto }) notificationPrefs: NotificationPrefsDto;
   @ApiProperty({ format: 'date-time' }) createdAt: string;
