@@ -1100,3 +1100,28 @@ model ImportBatch {
   @@index([userId, createdAt])
   @@map("import_batches")
 }
+
+// ───────────────────────── Funil de aquisição ─────────────────────────
+
+// Topo do funil, contado de forma anônima: visita à landing, tela de cadastro aberta, cadastro
+// iniciado e concluído. Sem usuário, IP, user agent nem identificador de visitante: só o passo,
+// a origem e a hora. O resto do funil (onboarding, lançamentos, pagamento) sai das próprias tabelas.
+enum FunnelEventName {
+  LANDING_VIEW
+  SIGNUP_VIEW
+  SIGNUP_START
+  SIGNUP
+
+  @@map("funnel_event_name")
+}
+
+model FunnelEvent {
+  id        String          @id @default(uuid()) @db.Uuid
+  name      FunnelEventName
+  // utm_source, host do site de onde a pessoa veio ou "direto" (normalizado no backend).
+  source    String          @db.VarChar(64)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt, name])
+  @@map("funnel_events")
+}

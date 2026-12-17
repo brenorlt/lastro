@@ -56,3 +56,71 @@ export const PAYMENT_METHOD_LABEL: Record<BillingPaymentMethod, string> = {
   BOLETO: "Boleto",
   CARD: "Cartão",
 };
+
+// ───────────────────────── Funil ─────────────────────────
+
+export type FunnelWindow = 7 | 30 | 90;
+export type FunnelVisitStep = "landing_view" | "signup_view" | "signup_start";
+export type FunnelUserStep =
+  | "signed_up"
+  | "onboarding"
+  | "first_transaction"
+  | "first_import"
+  | "returned"
+  | "checkout"
+  | "paid";
+
+export interface FunnelStep {
+  key: FunnelVisitStep | FunnelUserStep;
+  count: number;
+  /** visits: eventos anônimos da janela · users: contas criadas na janela. */
+  basis: "visits" | "users";
+}
+
+export interface FunnelSource {
+  source: string;
+  visits: number;
+  signups: number;
+}
+
+export interface FunnelUser {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+  reached: FunnelUserStep;
+  next: FunnelUserStep | null;
+  done: FunnelUserStep[];
+}
+
+export interface AdminFunnel {
+  days: number;
+  since: string;
+  visitsTrackedSince: string | null;
+  steps: FunnelStep[];
+  sources: FunnelSource[];
+  users: FunnelUser[];
+}
+
+export const FUNNEL_USER_STEPS: FunnelUserStep[] = [
+  "signed_up",
+  "onboarding",
+  "first_transaction",
+  "first_import",
+  "returned",
+  "checkout",
+  "paid",
+];
+
+export const FUNNEL_STEP_LABEL: Record<FunnelVisitStep | FunnelUserStep, string> = {
+  landing_view: "Visitou a landing",
+  signup_view: "Abriu o cadastro",
+  signup_start: "Começou a preencher",
+  signed_up: "Criou a conta",
+  onboarding: "Concluiu o onboarding",
+  first_transaction: "Primeiro lançamento",
+  first_import: "Importou um extrato",
+  returned: "Voltou em outro dia",
+  checkout: "Abriu o pagamento",
+  paid: "Assinou",
+};

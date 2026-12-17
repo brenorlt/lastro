@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FunnelPageView } from "@/components/analytics/funnel-page-view";
 import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { RegisterForm } from "@/features/auth/components/register-form";
 
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <>
+      <FunnelPageView event="SIGNUP_VIEW" />
       <AuthHeading
         title="Crie sua conta"
         description={`${TRIAL_DAYS} dias com tudo liberado, sem cartão. Depois, siga no plano Grátis ou assine.`}

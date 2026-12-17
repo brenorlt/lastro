@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, LayoutDashboard, Users } from "lucide-react";
+import { ArrowLeft, Funnel, LayoutDashboard, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 
 const NAV = [
   { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/admin/funil", label: "Funil", icon: Funnel },
   { href: "/admin/usuarios", label: "Usuários", icon: Users },
 ] as const;
 

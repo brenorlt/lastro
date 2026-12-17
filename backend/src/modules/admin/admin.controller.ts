@@ -22,9 +22,12 @@ import { SkipBilling } from '../../common/decorators/skip-billing.decorator.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import { ParseIdPipe } from '../../common/pipes/parse-id.pipe.js';
 import { ApiEnvelope, ApiErrors } from '../../common/swagger/api-responses.decorator.js';
+import { AdminFunnelService } from './admin-funnel.service.js';
 import { AdminGuard } from './admin.guard.js';
 import { AdminService } from './admin.service.js';
 import {
+  AdminFunnelDto,
+  AdminFunnelQueryDto,
   AdminOverviewDto,
   AdminUserDetailDto,
   AdminUserListItemDto,
@@ -41,7 +44,10 @@ const IdParam = () => ApiParam({ name: 'id', format: 'uuid' });
 @UseGuards(AdminGuard)
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly admin: AdminService) {}
+  constructor(
+    private readonly admin: AdminService,
+    private readonly adminFunnel: AdminFunnelService,
+  ) {}
 
   @Get('overview')
   @ApiOperation({
@@ -51,6 +57,16 @@ export class AdminController {
   @ApiErrors(ErrorCode.FORBIDDEN)
   overview(): Promise<AdminOverviewDto> {
     return this.admin.overview();
+  }
+
+  @Get('funnel')
+  @ApiOperation({
+    summary: 'Funil: visitas, cadastro e cada passo das contas criadas na janela, por usuário',
+  })
+  @ApiEnvelope(AdminFunnelDto)
+  @ApiErrors(ErrorCode.FORBIDDEN, ErrorCode.VALIDATION_ERROR)
+  funnel(@Query() query: AdminFunnelQueryDto): Promise<AdminFunnelDto> {
+    return this.adminFunnel.funnel(query.days);
   }
 
   @Get('users')

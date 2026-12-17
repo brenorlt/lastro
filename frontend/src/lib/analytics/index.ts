@@ -4,6 +4,10 @@
  * com ids trocados por ":id" e sem query string (links de e-mail carregam tokens na URL).
  */
 
+import { trackFunnel } from "./funnel";
+
+export { funnelSource, trackFunnel, type FunnelEventName } from "./funnel";
+
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || null;
 
 export type Consent = "granted" | "denied";
@@ -136,6 +140,7 @@ export function trackSignUpStart(method: "password" | "google") {
   } catch {
     // Armazenamento bloqueado: pode contar mais de uma vez na mesma aba.
   }
+  trackFunnel("SIGNUP_START");
   track("sign_up_start", { method, cta_location: peekSignupCta() });
 }
 
@@ -168,6 +173,7 @@ function takeSignupCta(): string {
 
 /** Cadastro via Google: o backend manda a conta nova para /onboarding?cadastro=google. */
 export function trackGoogleSignUp() {
+  trackFunnel("SIGNUP");
   track("sign_up", { method: "google", cta_location: takeSignupCta() });
 }
 
@@ -260,5 +266,6 @@ export function trackApiAction(method: string, path: string, body?: unknown) {
     track(action.event, { ...action.params, plan: checkoutPlan(body) });
     return;
   }
+  if (action.event === "sign_up") trackFunnel("SIGNUP");
   track(action.event, action.event === "sign_up" ? { ...action.params, cta_location: takeSignupCta() } : action.params);
 }

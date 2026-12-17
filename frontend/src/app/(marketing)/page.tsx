@@ -17,6 +17,7 @@ import { TestimonialsSection } from "@/features/marketing/components/testimonial
 import { TRIAL_DAYS } from "@/features/marketing/data";
 import { pageMetadata } from "@/features/marketing/page-metadata";
 import { softwareApplicationJsonLd } from "@/features/marketing/structured-data";
+import { FunnelPageView } from "@/components/analytics/funnel-page-view";
 
 const TITLE = "Lastro — Seu patrimônio líquido de verdade, numa tela só";
 const DESCRIPTION = `Contas, cartões, gastos e investimentos juntos, com as dívidas descontadas: veja quanto você realmente tem. Importe o extrato de qualquer banco sem entregar a senha. ${TRIAL_DAYS} dias grátis, sem cartão.`;
@@ -39,6 +40,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={softwareApplicationJsonLd} />
+      <FunnelPageView event="LANDING_VIEW" />
       <HeroSection />
       <BankStrip />
       <ProblemSection />

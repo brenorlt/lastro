@@ -28,6 +28,7 @@ import { ReportsModule } from './modules/reports/reports.module.js';
 import { CardsModule } from './modules/cards/cards.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { EmergencyFundModule } from './modules/emergency-fund/emergency-fund.module.js';
+import { FunnelModule } from './modules/funnel/funnel.module.js';
 import { GoalsModule } from './modules/goals/goals.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ImportsModule } from './modules/imports/imports.module.js';
@@ -60,6 +61,7 @@ import { TransactionsModule } from './modules/transactions/transactions.module.j
     BillingModule,
     UsersModule,
     AdminModule,
+    FunnelModule,
     AccountsModule,
     CategoriesModule,
     TagsModule,

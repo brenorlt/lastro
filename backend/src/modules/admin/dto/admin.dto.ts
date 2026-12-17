@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import {
   BILLING_PLANS,
@@ -89,4 +89,83 @@ export class AdminOverviewDto {
   @ApiProperty() pendingPayments: number;
   @ApiProperty({ type: [SignupsByDayDto] }) signupsByDay: SignupsByDayDto[];
   @ApiProperty({ type: [AdminPaymentDto] }) recentPayments: AdminPaymentDto[];
+}
+
+// ───────────────────────── Funil ─────────────────────────
+
+export const FUNNEL_WINDOWS = [7, 30, 90] as const;
+
+/** Passos contados pelos eventos anônimos (visitas, sem pessoa por trás). */
+export const FUNNEL_VISIT_STEPS = ['landing_view', 'signup_view', 'signup_start'] as const;
+
+/** Passos de quem já tem conta, na ordem do funil, tirados das próprias tabelas do app. */
+export const FUNNEL_USER_STEPS = [
+  'signed_up',
+  'onboarding',
+  'first_transaction',
+  'first_import',
+  'returned',
+  'checkout',
+  'paid',
+] as const;
+
+export type FunnelVisitStep = (typeof FUNNEL_VISIT_STEPS)[number];
+export type FunnelUserStep = (typeof FUNNEL_USER_STEPS)[number];
+
+export class AdminFunnelQueryDto {
+  @ApiPropertyOptional({ enum: FUNNEL_WINDOWS, default: 30, description: 'Janela em dias' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsIn(FUNNEL_WINDOWS, { message: 'days deve ser 7, 30 ou 90' })
+  days: number = 30;
+}
+
+export class FunnelStepDto {
+  @ApiProperty({ enum: [...FUNNEL_VISIT_STEPS, ...FUNNEL_USER_STEPS] })
+  key: FunnelVisitStep | FunnelUserStep;
+  @ApiProperty() count: number;
+  @ApiProperty({
+    enum: ['visits', 'users'],
+    description: 'visits: eventos anônimos na janela · users: contas criadas na janela',
+  })
+  basis: 'visits' | 'users';
+}
+
+export class FunnelSourceDto {
+  @ApiProperty({ example: 'instagram' }) source: string;
+  @ApiProperty({ description: 'Visitas à landing' }) visits: number;
+  @ApiProperty({ description: 'Cadastros concluídos vindos dessa origem' }) signups: number;
+}
+
+export class FunnelUserDto {
+  @ApiProperty({ format: 'uuid' }) id: string;
+  @ApiProperty() name: string;
+  @ApiProperty() email: string;
+  @ApiProperty({ format: 'date-time' }) createdAt: string;
+  @ApiProperty({ enum: FUNNEL_USER_STEPS, description: 'Último passo seguido, sem pular nenhum' })
+  reached: FunnelUserStep;
+  @ApiProperty({
+    enum: FUNNEL_USER_STEPS,
+    nullable: true,
+    description: 'Próximo passo, que a pessoa ainda não deu (null = assinou)',
+  })
+  next: FunnelUserStep | null;
+  @ApiProperty({ enum: FUNNEL_USER_STEPS, isArray: true, description: 'Todos os passos dados' })
+  done: FunnelUserStep[];
+}
+
+export class AdminFunnelDto {
+  @ApiProperty() days: number;
+  @ApiProperty({ format: 'date-time' }) since: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    format: 'date-time',
+    description: 'Primeiro evento anônimo já gravado: antes disso, as visitas não eram contadas',
+  })
+  visitsTrackedSince: string | null;
+  @ApiProperty({ type: [FunnelStepDto] }) steps: FunnelStepDto[];
+  @ApiProperty({ type: [FunnelSourceDto] }) sources: FunnelSourceDto[];
+  @ApiProperty({ type: [FunnelUserDto], description: 'Até 50 contas mais recentes da janela' })
+  users: FunnelUserDto[];
 }

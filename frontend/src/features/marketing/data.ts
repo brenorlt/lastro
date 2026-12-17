@@ -198,7 +198,7 @@ export const FAQS: FaqItem[] = [
   {
     question: "Meus dados financeiros estão seguros?",
     answer:
-      "Toda a comunicação com o Lastro é criptografada (HTTPS). Sua senha é guardada só como hash argon2id, nunca em texto. Você vê e encerra cada sessão aberta em Perfil › Segurança, e senhas erradas em sequência bloqueiam o acesso por um tempo. Não vendemos seus dados e só medimos o uso do site se você aceitar os cookies de análise, sem enviar valores nem descrições.",
+      "Toda a comunicação com o Lastro é criptografada (HTTPS). Sua senha é guardada só como hash argon2id, nunca em texto. Você vê e encerra cada sessão aberta em Perfil › Segurança, e senhas erradas em sequência bloqueiam o acesso por um tempo. Não vendemos seus dados. Contamos visitas e cadastros de forma anônima, sem cookies; o resto da medição de uso só acontece se você aceitar os cookies de análise, sem enviar valores nem descrições.",
   },
   {
     question: "Vocês têm acesso à minha conta bancária?",

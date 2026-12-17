@@ -98,6 +98,11 @@ export default function PrivacyPage() {
           fraudes): legítimo interesse e proteção do próprio titular (art. 7º, IX).
         </li>
         <li>
+          <strong>Contagem anônima de visitas e cadastros</strong> (quantas pessoas abrem o site, a tela de cadastro e
+          concluem o cadastro, e de qual site ou campanha vieram): legítimo interesse (art. 7º, IX). Não usa cookies e
+          não grava nome, e-mail, IP, navegador nem qualquer identificador de quem visitou.
+        </li>
+        <li>
           <strong>Medição de uso do site e do app</strong> com Google Analytics: só com o seu consentimento (art. 7º,
           I), que você pode retirar quando quiser.
         </li>
