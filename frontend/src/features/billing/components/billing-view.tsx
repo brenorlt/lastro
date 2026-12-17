@@ -1,14 +1,41 @@
 "use client";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardBody, Skeleton } from "@/components/ui/primitives";
 import { ErrorState } from "@/components/ui/states";
+import { toast } from "@/components/ui/toaster";
 import { formatDate } from "@/lib/format";
 import { userMessage } from "@/services/api-error";
-import { useBillingStatus } from "../api";
+import { useBillingStatus, useExtendTrial } from "../api";
 import { CheckoutOptions } from "./checkout-options";
 import { PurchaseEvent } from "./purchase-event";
 import { freeLimits, isFreePlan, PLAN_NAME } from "../plan";
+
+/** Para quem deixou o teste vencer: libera mais 7 dias, uma vez por conta. */
+function TrialExtensionCard() {
+  const extend = useExtendTrial();
+  const onClick = () =>
+    extend.mutate(undefined, {
+      onSuccess: () => toast.success("Pronto: você tem mais 7 dias com tudo liberado."),
+      onError: (err) => toast.error(userMessage(err)),
+    });
+  return (
+    <Card className="mb-6">
+      <CardBody className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-ink text-sm font-medium">Ganhe mais 7 dias grátis</p>
+          <p className="text-ink-2 text-sm">
+            O teste acabou antes de dar tempo? Libere mais 7 dias com tudo incluído, sem cartão. Vale uma vez por conta.
+          </p>
+        </div>
+        <Button className="shrink-0" onClick={onClick} loading={extend.isPending}>
+          Ganhar mais 7 dias
+        </Button>
+      </CardBody>
+    </Card>
+  );
+}
 
 function daysLeft(iso: string): number {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
@@ -64,6 +91,8 @@ export function BillingView({ returnedFromCheckout = false }: { returnedFromChec
                   : "Todos os recursos liberados."
         }
       />
+
+      {isFree && s.trialExtensionAvailable && <TrialExtensionCard />}
 
       {isFree && (
         <Card className="mb-6">

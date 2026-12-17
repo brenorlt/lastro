@@ -55,6 +55,7 @@ export const ErrorCode = {
   SAME_ACCOUNT_TRANSFER: 'SAME_ACCOUNT_TRANSFER',
   TAG_ALREADY_EXISTS: 'TAG_ALREADY_EXISTS',
   ONBOARDING_ALREADY_COMPLETED: 'ONBOARDING_ALREADY_COMPLETED',
+  TRIAL_EXTENSION_UNAVAILABLE: 'TRIAL_EXTENSION_UNAVAILABLE',
   BUDGET_ALREADY_EXISTS: 'BUDGET_ALREADY_EXISTS',
   BUDGET_OVERLAP: 'BUDGET_OVERLAP',
   GOAL_INSUFFICIENT_BALANCE: 'GOAL_INSUFFICIENT_BALANCE',
@@ -190,6 +191,10 @@ export const ERROR_DEFINITIONS: Record<ErrorCode, ErrorDefinition> = {
   ONBOARDING_ALREADY_COMPLETED: {
     status: HttpStatus.CONFLICT,
     message: 'O onboarding já foi concluído',
+  },
+  TRIAL_EXTENSION_UNAVAILABLE: {
+    status: HttpStatus.CONFLICT,
+    message: 'Os dias extras de teste não estão disponíveis para esta conta',
   },
   BUDGET_ALREADY_EXISTS: {
     status: HttpStatus.CONFLICT,

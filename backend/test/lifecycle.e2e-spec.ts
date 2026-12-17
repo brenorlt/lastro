@@ -1,5 +1,10 @@
 import { LifecycleEmailJobService } from '../src/modules/lifecycle/lifecycle-email.job.js';
+import { authed } from './support/http.js';
 import { createTestApp, type TestContext } from './support/test-app.js';
+
+type StatusBody = {
+  data: { status: string; trialEndsAt: string; trialExtensionAvailable: boolean };
+};
 
 const H = 60 * 60 * 1000;
 const D = 24 * H;
@@ -130,5 +135,72 @@ describe('E-mails de ciclo de vida (e2e)', () => {
 
     await job.run(now);
     expect(ctx.mail.find(user.email, 'PAYMENT_PENDING')).toHaveLength(0);
+  });
+
+  it('trial vencido: oferta dos 7 dias por e-mail, extensão única e lembrete depois', async () => {
+    const now = new Date();
+    const { user, subscription } = await trialUser('lc-winback', new Date(now.getTime() - 11 * D));
+    await ctx.prisma.subscription.update({
+      where: { id: subscription.id },
+      data: { status: 'FREE', trialEndsAt: new Date(now.getTime() - 4 * D) },
+    });
+    const { accessToken } = await ctx.issueAccessToken(user.id);
+    const client = authed(ctx.http, accessToken, ctx.ip());
+
+    const before = (await client.get('/api/billing/status').expect(200)).body as StatusBody;
+    expect(before.data.trialExtensionAvailable).toBe(true);
+
+    await job.run(now);
+    expect(ctx.mail.find(user.email, 'WINBACK_EXTEND')).toHaveLength(1);
+
+    const extended = (await client.post('/api/billing/trial-extension').expect(200))
+      .body as StatusBody;
+    expect(extended.data).toMatchObject({ status: 'TRIALING', trialExtensionAvailable: false });
+    const days = (new Date(extended.data.trialEndsAt).getTime() - Date.now()) / D;
+    expect(days).toBeGreaterThan(6.9);
+    expect(days).toBeLessThanOrEqual(7);
+    // Uma vez por conta: nem de novo agora, nem depois de vencer outra vez.
+    await client.post('/api/billing/trial-extension').expect(409);
+    await ctx.prisma.subscription.update({
+      where: { id: subscription.id },
+      data: { status: 'FREE', trialEndsAt: new Date(now.getTime() - 15 * D) },
+    });
+    await client.post('/api/billing/trial-extension').expect(409);
+
+    await job.run(new Date(now.getTime() + D));
+    const plans = ctx.mail.find(user.email, 'WINBACK_PLANS');
+    expect(plans).toHaveLength(1);
+    expect(plans[0].text).toContain('R$ 175,00 por ano');
+    expect(ctx.mail.find(user.email, 'WINBACK_EXTEND')).toHaveLength(1);
+  });
+
+  it('a extensão não sai antes de 3 dias do fim do teste nem para quem pagou', async () => {
+    const now = new Date();
+    const { user, subscription } = await trialUser('lc-noext', new Date(now.getTime() - 8 * D));
+    await ctx.prisma.subscription.update({
+      where: { id: subscription.id },
+      data: { status: 'FREE', trialEndsAt: new Date(now.getTime() - D) },
+    });
+    const { accessToken } = await ctx.issueAccessToken(user.id);
+    const client = authed(ctx.http, accessToken, ctx.ip());
+    await client.post('/api/billing/trial-extension').expect(409);
+
+    await ctx.prisma.subscription.update({
+      where: { id: subscription.id },
+      data: { trialEndsAt: new Date(now.getTime() - 5 * D) },
+    });
+    await ctx.prisma.payment.create({
+      data: {
+        userId: user.id,
+        subscriptionId: subscription.id,
+        method: 'PIX',
+        status: 'PAID',
+        plan: 'MONTHLY',
+        amount: '25.00',
+        paidAt: new Date(now.getTime() - 9 * D),
+        abacatepayChargeId: `${ctx.emailPrefix}paid-before`,
+      },
+    });
+    await client.post('/api/billing/trial-extension').expect(409);
   });
 });

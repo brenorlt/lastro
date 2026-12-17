@@ -3,8 +3,10 @@ import { renderMail } from '../mail/mail.templates.js';
 import {
   pickPaymentReminder,
   pickTrialTip,
+  pickWinback,
   type PaymentCandidate,
   type TrialCandidate,
+  type WinbackCandidate,
 } from './lifecycle-email.job.js';
 
 const H = 60 * 60 * 1000;
@@ -71,6 +73,50 @@ describe('pickTrialTip', () => {
         NOW,
       ),
     ).toBe('TRIAL_CONNECTOR');
+  });
+});
+
+const winback = (over: Partial<WinbackCandidate> = {}): WinbackCandidate => ({
+  trialEndsAt: ago(4 * D),
+  trialExtendedAt: null,
+  currentPeriodEnd: null,
+  hasPaid: false,
+  sent: [],
+  ...over,
+});
+
+describe('pickWinback', () => {
+  it('de 3 a 10 dias depois do fim do teste: oferece os 7 dias extras', () => {
+    expect(pickWinback(winback({ trialEndsAt: ago(2 * D) }), NOW)).toBeNull();
+    expect(pickWinback(winback(), NOW)).toBe('WINBACK_EXTEND');
+    expect(pickWinback(winback({ trialEndsAt: ago(11 * D) }), NOW)).toBeNull();
+  });
+
+  it('quem já estendeu, já pagou ou teve período pago não recebe a oferta', () => {
+    expect(pickWinback(winback({ trialExtendedAt: ago(10 * D) }), NOW)).toBeNull();
+    expect(pickWinback(winback({ hasPaid: true }), NOW)).toBeNull();
+    expect(pickWinback(winback({ currentPeriodEnd: ago(D) }), NOW)).toBeNull();
+  });
+
+  it('de 14 a 30 dias: lembra que os dados continuam lá, uma vez só', () => {
+    expect(pickWinback(winback({ trialEndsAt: ago(15 * D) }), NOW)).toBe('WINBACK_PLANS');
+    // Mesmo quem já usou os dias extras recebe este (contado do fim do teste estendido).
+    expect(
+      pickWinback(winback({ trialEndsAt: ago(15 * D), trialExtendedAt: ago(22 * D) }), NOW),
+    ).toBe('WINBACK_PLANS');
+    expect(
+      pickWinback(
+        winback({ trialEndsAt: ago(15 * D), sent: [{ kind: 'WINBACK_PLANS', sentAt: ago(D) }] }),
+        NOW,
+      ),
+    ).toBeNull();
+    expect(pickWinback(winback({ trialEndsAt: ago(31 * D) }), NOW)).toBeNull();
+  });
+
+  it('respeita as 20 h desde o último e-mail de ciclo de vida', () => {
+    expect(
+      pickWinback(winback({ sent: [{ kind: 'PAYMENT_PENDING_FIRST', sentAt: ago(5 * H) }] }), NOW),
+    ).toBeNull();
   });
 });
 
@@ -165,6 +211,19 @@ describe('e-mails novos', () => {
     expect(boleto.subject).toBe('Lembrete: sua assinatura do Lastro está esperando');
     expect(boleto.text).toContain('Seu boleto vence em 20/12.');
     expect(boleto.text).toContain('https://pay.example/boleto/1');
+  });
+
+  it('recuperação: oferta dos 7 dias e lembrete com os preços', () => {
+    const extend = renderMail('WINBACK_EXTEND', { appUrl, name: 'Ana' });
+    expect(extend.subject).toBe('Mais 7 dias para testar o Lastro');
+    expect(extend.text).toContain(`${appUrl}/assinatura`);
+    expect(extend.text).toContain('uma vez por conta');
+    const plans = renderMail('WINBACK_PLANS', {
+      appUrl,
+      prices: { monthlyCents: 2500, annualCents: 17500 },
+    });
+    expect(plans.text).toContain('Nada foi apagado');
+    expect(plans.text).toContain('R$ 14,58 por mês');
   });
 
   it('dicas apontam para importar e para conectar ao Claude', () => {

@@ -97,6 +97,20 @@ export class BillingController {
     return this.billing.checkoutSubscription(user.id, dto.plan);
   }
 
+  @Post('trial-extension')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Ganha 7 dias extras de teste',
+    description:
+      'Para quem deixou o teste vencer há 3 dias ou mais sem assinar. Uma vez por conta; devolve o status atualizado.',
+  })
+  @ApiEnvelope(BillingStatusDto)
+  @ApiErrors(ErrorCode.TRIAL_EXTENSION_UNAVAILABLE)
+  extendTrial(@CurrentUser() user: AuthUser): Promise<BillingStatusDto> {
+    return this.billing.extendTrial(user.id);
+  }
+
   @Post('cancel-subscription')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()

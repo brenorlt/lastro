@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  canExtendTrial,
   externalIdFor,
   hasPaidAccess,
   mrrCents,
@@ -90,5 +91,29 @@ describe('mrrCents', () => {
 
   it('sem ativos, zero', () => {
     expect(mrrCents([], PRICES)).toBe(0);
+  });
+});
+
+describe('canExtendTrial', () => {
+  const now = new Date('2026-12-17T12:00:00Z');
+  const daysAgo = (d: number) => new Date(now.getTime() - d * 24 * 60 * 60 * 1000);
+  const base = {
+    status: 'FREE' as const,
+    trialEndsAt: daysAgo(4),
+    trialExtendedAt: null,
+    currentPeriodEnd: null,
+  };
+
+  it('libera para quem deixou o teste vencer há 3+ dias e nunca pagou', () => {
+    expect(canExtendTrial(base, false, now)).toBe(true);
+    expect(canExtendTrial({ ...base, trialEndsAt: daysAgo(2) }, false, now)).toBe(false);
+  });
+
+  it('uma vez por conta, e nunca para quem pagou ou não está no Grátis', () => {
+    expect(canExtendTrial({ ...base, trialExtendedAt: daysAgo(1) }, false, now)).toBe(false);
+    expect(canExtendTrial(base, true, now)).toBe(false);
+    expect(canExtendTrial({ ...base, currentPeriodEnd: daysAgo(10) }, false, now)).toBe(false);
+    expect(canExtendTrial({ ...base, status: 'TRIALING' }, false, now)).toBe(false);
+    expect(canExtendTrial({ ...base, status: 'BLOCKED' }, false, now)).toBe(false);
   });
 });

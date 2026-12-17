@@ -789,6 +789,8 @@ model Subscription {
   // Quando o aviso de "acesso prestes a vencer" foi enviado nesse ciclo — evita reenviar a
   // cada execução horária do job; zerado quando um novo pagamento renova o período.
   expiryNoticeSentAt       DateTime?          @map("expiry_notice_sent_at") @db.Timestamptz(3)
+  // Quando ganhou os 7 dias extras de teste (recuperação de trial vencido) — uma vez por conta.
+  trialExtendedAt          DateTime?          @map("trial_extended_at") @db.Timestamptz(3)
   createdAt                DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1137,6 +1139,8 @@ enum LifecycleEmailKind {
   TRIAL_LAST_DAY
   PAYMENT_PENDING_FIRST
   PAYMENT_PENDING_SECOND
+  WINBACK_EXTEND
+  WINBACK_PLANS
 
   @@map("lifecycle_email_kind")
 }

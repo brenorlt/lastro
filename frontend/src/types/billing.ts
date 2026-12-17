@@ -22,6 +22,8 @@ export interface BillingStatus {
   planPrice: string;
   annualPrice?: string;
   freeLimits?: FreeLimits;
+  /** Pode ganhar 7 dias extras de teste (deixou o teste vencer sem assinar; uma vez por conta). */
+  trialExtensionAvailable?: boolean;
 }
 
 export interface PixCheckout {

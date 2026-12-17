@@ -9,7 +9,9 @@ export type MailKind =
   | 'TRIAL_IMPORT_NUDGE'
   | 'TRIAL_CONNECTOR'
   | 'TRIAL_LAST_DAY'
-  | 'PAYMENT_PENDING';
+  | 'PAYMENT_PENDING'
+  | 'WINBACK_EXTEND'
+  | 'WINBACK_PLANS';
 
 /** Preços em centavos, para os e-mails que citam o plano (vêm da configuração de cobrança). */
 export interface MailPrices {

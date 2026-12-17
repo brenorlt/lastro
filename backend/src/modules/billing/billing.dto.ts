@@ -81,6 +81,12 @@ export class BillingStatusDto {
 
   @ApiProperty({ type: () => FreeLimitsDto })
   freeLimits: FreeLimitsDto;
+
+  @ApiProperty({
+    description:
+      'Pode ganhar 7 dias extras de teste (deixou o teste vencer há 3+ dias, nunca pagou nem estendeu)',
+  })
+  trialExtensionAvailable: boolean;
 }
 
 export class PixCheckoutDto {

@@ -4,6 +4,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { Prisma, type LifecycleEmailKind } from '../../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
 import type { MailKind, MailParams } from '../mail/mail.types.js';
+import { canExtendTrial, TRIAL_EXTENSION_AFTER_DAYS } from '../billing/plan.js';
 import { mergeNotificationPrefs } from '../users/notification-prefs.js';
 
 const JOB_INTERVAL_MS = 60 * 60 * 1000;
@@ -14,6 +15,12 @@ const DAY_MS = 24 * HOUR_MS;
 const TIP_COOLDOWN_MS = 20 * HOUR_MS;
 /** Trials mais antigos que isso não entram (ex.: no primeiro deploy, quem já está no fim). */
 const TRIAL_LOOKBACK_MS = 14 * DAY_MS;
+
+/** Recuperação de trial vencido: janelas contadas a partir do fim do teste. */
+const WINBACK_EXTEND_FROM_MS = TRIAL_EXTENSION_AFTER_DAYS * DAY_MS;
+const WINBACK_EXTEND_UNTIL_MS = 10 * DAY_MS;
+const WINBACK_PLANS_FROM_MS = 14 * DAY_MS;
+const WINBACK_PLANS_UNTIL_MS = 30 * DAY_MS;
 
 /** Pagamento pendente: 1º lembrete após 1 h, 2º após 24 h; olha só os últimos 3 dias. */
 const FIRST_REMINDER_AFTER_MS = HOUR_MS;
@@ -69,6 +76,48 @@ export function pickTrialTip(c: TrialCandidate, now: Date): TrialTip | null {
   }
   if (!sent.has('TRIAL_IMPORT_NUDGE') && age >= 3 * HOUR_MS && age <= 2 * DAY_MS && !hasData) {
     return 'TRIAL_IMPORT_NUDGE';
+  }
+  return null;
+}
+
+export interface WinbackCandidate {
+  trialEndsAt: Date;
+  trialExtendedAt: Date | null;
+  currentPeriodEnd: Date | null;
+  hasPaid: boolean;
+  /** E-mails de ciclo de vida já enviados (todos contam para o intervalo de 20 h). */
+  sent: { kind: LifecycleEmailKind; sentAt: Date }[];
+}
+
+/**
+ * Recuperação de quem deixou o teste vencer (está no Grátis e nunca pagou):
+ *  - WINBACK_EXTEND: de 3 a 10 dias depois do fim, se ainda pode ganhar os 7 dias extras;
+ *  - WINBACK_PLANS: de 14 a 30 dias depois do fim (do teste estendido, se estendeu).
+ */
+export function pickWinback(
+  c: WinbackCandidate,
+  now: Date,
+): 'WINBACK_EXTEND' | 'WINBACK_PLANS' | null {
+  const t = now.getTime();
+  if (c.hasPaid || c.currentPeriodEnd !== null) return null;
+  if (c.sent.some((s) => t - s.sentAt.getTime() < TIP_COOLDOWN_MS)) return null;
+  const sent = new Set(c.sent.map((s) => s.kind));
+  const since = t - c.trialEndsAt.getTime();
+
+  if (
+    !sent.has('WINBACK_EXTEND') &&
+    since >= WINBACK_EXTEND_FROM_MS &&
+    since <= WINBACK_EXTEND_UNTIL_MS &&
+    canExtendTrial({ status: 'FREE', ...c }, c.hasPaid, now)
+  ) {
+    return 'WINBACK_EXTEND';
+  }
+  if (
+    !sent.has('WINBACK_PLANS') &&
+    since >= WINBACK_PLANS_FROM_MS &&
+    since <= WINBACK_PLANS_UNTIL_MS
+  ) {
+    return 'WINBACK_PLANS';
   }
   return null;
 }
@@ -132,11 +181,16 @@ export class LifecycleEmailJobService implements OnModuleInit, OnModuleDestroy {
     clearInterval(this.timer);
   }
 
-  async run(now: Date = new Date()): Promise<{ trialTips: number; paymentReminders: number }> {
+  async run(
+    now: Date = new Date(),
+  ): Promise<{ trialTips: number; winback: number; paymentReminders: number }> {
     const trialTips = await this.sendTrialTips(now);
+    const winback = await this.sendWinback(now);
     const paymentReminders = await this.sendPaymentReminders(now);
-    if (trialTips || paymentReminders) this.logger.log({ trialTips, paymentReminders });
-    return { trialTips, paymentReminders };
+    if (trialTips || winback || paymentReminders) {
+      this.logger.log({ trialTips, winback, paymentReminders });
+    }
+    return { trialTips, winback, paymentReminders };
   }
 
   private get prices() {
@@ -208,6 +262,60 @@ export class LifecycleEmailJobService implements OnModuleInit, OnModuleDestroy {
       const params: MailParams = { name: user.name };
       if (tip === 'TRIAL_LAST_DAY') params.prices = this.prices;
       if (await this.claimAndSend(user.id, tip, '', tip, user.email, params, now)) sent++;
+    }
+    return sent;
+  }
+
+  /** Quem está no Grátis porque o teste venceu, nunca pagou e o fim foi há 3 a 30 dias. */
+  private async sendWinback(now: Date): Promise<number> {
+    const expired = await this.prisma.subscription.findMany({
+      where: {
+        status: 'FREE',
+        currentPeriodEnd: null,
+        trialEndsAt: {
+          lte: new Date(now.getTime() - WINBACK_EXTEND_FROM_MS),
+          gte: new Date(now.getTime() - WINBACK_PLANS_UNTIL_MS),
+        },
+      },
+      select: {
+        trialEndsAt: true,
+        trialExtendedAt: true,
+        currentPeriodEnd: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            emailVerifiedAt: true,
+            notificationPrefs: true,
+            lifecycleEmails: { select: { kind: true, sentAt: true } },
+            _count: { select: { payments: { where: { status: 'PAID' } } } },
+          },
+        },
+      },
+    });
+
+    let sent = 0;
+    for (const subscription of expired) {
+      const { user } = subscription;
+      if (!this.canEmail(user.emailVerifiedAt)) continue;
+      const prefs = mergeNotificationPrefs(user.notificationPrefs);
+      if (!prefs.channels.email || !prefs.productTips) continue;
+
+      const kind = pickWinback(
+        {
+          trialEndsAt: subscription.trialEndsAt,
+          trialExtendedAt: subscription.trialExtendedAt,
+          currentPeriodEnd: subscription.currentPeriodEnd,
+          hasPaid: user._count.payments > 0,
+          sent: user.lifecycleEmails,
+        },
+        now,
+      );
+      if (!kind) continue;
+      const params: MailParams = { name: user.name };
+      if (kind === 'WINBACK_PLANS') params.prices = this.prices;
+      if (await this.claimAndSend(user.id, kind, '', kind, user.email, params, now)) sent++;
     }
     return sent;
   }

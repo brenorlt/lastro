@@ -13,6 +13,7 @@ export const billingApi = {
   checkoutCard: (plan: BillingPlan) => api.post<HostedCheckout>("/billing/checkout/card", { plan }),
   checkoutSubscription: (plan: BillingPlan) => api.post<HostedCheckout>("/billing/checkout/subscription", { plan }),
   cancelSubscription: () => api.post<null>("/billing/cancel-subscription"),
+  extendTrial: () => api.post<BillingStatus>("/billing/trial-extension"),
 };
 
 export function useBillingStatus(options?: {
@@ -55,5 +56,18 @@ export function useCancelSubscription() {
   return useMutation({
     mutationFn: billingApi.cancelSubscription,
     onSuccess: () => qc.invalidateQueries({ queryKey: billingKeys.status }),
+  });
+}
+
+/** Recuperação de trial vencido: 7 dias extras, uma vez por conta. */
+export function useExtendTrial() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await billingApi.extendTrial()).data,
+    onSuccess: (status) => {
+      qc.setQueryData(billingKeys.status, status);
+      // A sessão guarda a assinatura como semente do status: mantém igual ao servidor.
+      useAuthStore.setState({ billing: status, billingAt: Date.now() });
+    },
   });
 }

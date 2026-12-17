@@ -14,11 +14,13 @@ import type {
   PixCheckoutDto,
 } from './billing.dto.js';
 import {
+  canExtendTrial,
   externalIdFor,
   FREE_LIMITS,
   nextPeriodEnd,
   parseExternalId,
   planFromAmount,
+  TRIAL_EXTENSION_DAYS,
 } from './plan.js';
 
 // A AbacatePay trata `externalId` como chave de idempotência: reemitir Pix para o mesmo
@@ -103,6 +105,8 @@ export class BillingService {
   async getStatus(userId: string): Promise<BillingStatusDto> {
     const subscription = await this.prisma.subscription.findUnique({ where: { userId } });
     if (!subscription) throw new AppException(ErrorCode.USER_NOT_FOUND);
+    const trialExtensionAvailable =
+      subscription.status === 'FREE' && (await this.canExtend(subscription, new Date()));
     return {
       status: subscription.status,
       plan: subscription.plan,
@@ -113,7 +117,41 @@ export class BillingService {
       planPrice: this.centsToAmount(this.planPriceCents).toFixed(2),
       annualPrice: this.centsToAmount(this.annualPriceCents).toFixed(2),
       freeLimits: { ...FREE_LIMITS },
+      trialExtensionAvailable,
     };
+  }
+
+  private async canExtend(subscription: Subscription, now: Date): Promise<boolean> {
+    const paid = await this.prisma.payment.count({
+      where: { userId: subscription.userId, status: 'PAID' },
+    });
+    return canExtendTrial(subscription, paid > 0, now);
+  }
+
+  /**
+   * Recuperação de trial vencido: devolve o acesso completo por TRIAL_EXTENSION_DAYS dias,
+   * uma vez por conta. Depois disso, o job de expiração volta a passar para o Grátis.
+   */
+  async extendTrial(userId: string): Promise<BillingStatusDto> {
+    const now = new Date();
+    const subscription = await this.prisma.subscription.findUnique({ where: { userId } });
+    if (!subscription || !(await this.canExtend(subscription, now))) {
+      throw new AppException(ErrorCode.TRIAL_EXTENSION_UNAVAILABLE);
+    }
+    // Condicional: dois cliques ao mesmo tempo → só um estende.
+    const { count } = await this.prisma.subscription.updateMany({
+      where: { userId, status: 'FREE', trialExtendedAt: null },
+      data: {
+        status: 'TRIALING',
+        trialEndsAt: new Date(now.getTime() + TRIAL_EXTENSION_DAYS * 24 * 60 * 60 * 1000),
+        trialExtendedAt: now,
+        // Novo ciclo de teste: o aviso "vence em N dias" pode sair de novo.
+        expiryNoticeSentAt: null,
+      },
+    });
+    if (count !== 1) throw new AppException(ErrorCode.TRIAL_EXTENSION_UNAVAILABLE);
+    this.logger.log({ userId, event: 'trial_extended' });
+    return this.getStatus(userId);
   }
 
   private async ensureCustomerId(userId: string): Promise<string> {

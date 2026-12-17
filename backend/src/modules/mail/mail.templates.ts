@@ -306,5 +306,44 @@ export function renderMail(kind: MailKind, params: MailParams & { appUrl: string
         html: layout('Faltou concluir o pagamento', lines, action),
       };
     }
+    case 'WINBACK_EXTEND': {
+      const url = `${params.appUrl}/assinatura`;
+      const lines = [
+        greeting,
+        'Seu teste grátis do Lastro terminou e sua conta está no plano Grátis. Se não deu tempo de experimentar com calma, você pode ganhar mais 7 dias com tudo liberado.',
+        'É só tocar no botão e confirmar na página de assinatura. Não precisa de cartão, e tudo o que você já cadastrou continua lá.',
+        'Os dias extras valem uma vez por conta.',
+      ];
+      return {
+        subject: 'Mais 7 dias para testar o Lastro',
+        text: `${lines.join('\n\n')}\n\n${url}\n\n${TIPS_FOOTER}`,
+        html: layout(
+          'Quer mais uma semana?',
+          lines,
+          { label: 'Ganhar mais 7 dias', url },
+          TIPS_FOOTER,
+        ),
+      };
+    }
+    case 'WINBACK_PLANS': {
+      const url = `${params.appUrl}/assinatura`;
+      const lines = [
+        greeting,
+        'Seu teste grátis terminou, mas seus lançamentos, contas e metas continuam salvos no plano Grátis. Nada foi apagado.',
+        'Quando quiser voltar a ter orçamento, reserva, investimentos, relatórios, projeções e o conector de IA, é só assinar.',
+        ...(params.prices ? [annualPitch(params.prices)] : []),
+        'Dá para pagar com Pix, boleto ou cartão, sem fidelidade.',
+      ];
+      return {
+        subject: 'Seus dados continuam no Lastro',
+        text: `${lines.join('\n\n')}\n\n${url}\n\n${TIPS_FOOTER}`,
+        html: layout(
+          'Tudo continua onde você deixou',
+          lines,
+          { label: 'Ver planos', url },
+          TIPS_FOOTER,
+        ),
+      };
+    }
   }
 }

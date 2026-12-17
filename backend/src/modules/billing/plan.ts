@@ -24,6 +24,36 @@ export function hasPaidAccess(status: SubscriptionStatus | null | undefined): bo
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Dias extras de teste para quem deixou o trial vencer sem assinar (uma vez por conta). */
+export const TRIAL_EXTENSION_DAYS = 7;
+/** A extensão fica disponível a partir deste tanto de dias depois do fim do teste. */
+export const TRIAL_EXTENSION_AFTER_DAYS = 3;
+
+/**
+ * Pode ganhar os dias extras? Só quem está no Grátis por ter deixado o teste vencer: nunca
+ * pagou, nunca estendeu, e o teste acabou há pelo menos TRIAL_EXTENSION_AFTER_DAYS dias
+ * (para não competir com a assinatura no momento em que o teste vence).
+ */
+export function canExtendTrial(
+  subscription: {
+    status: SubscriptionStatus;
+    trialEndsAt: Date;
+    trialExtendedAt: Date | null;
+    currentPeriodEnd: Date | null;
+  },
+  hasPaid: boolean,
+  now: Date,
+): boolean {
+  return (
+    subscription.status === 'FREE' &&
+    !hasPaid &&
+    subscription.currentPeriodEnd === null &&
+    subscription.trialExtendedAt === null &&
+    now.getTime() - subscription.trialEndsAt.getTime() >= TRIAL_EXTENSION_AFTER_DAYS * DAY_MS
+  );
+}
+
 const MONTHLY_CYCLE_DAYS = 30;
 const ANNUAL_CYCLE_MONTHS = 12;
 
