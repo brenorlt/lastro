@@ -1,0 +1,58 @@
+/* Base dos posts do Instagram: tokens e fontes do Design System do Lastro (frontend/src/app/globals.css).
+   Cada post é um <main class="post"> de 1080×1350 (retrato 4:5 do feed). */
+
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-opsz.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-opsz-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-600-opsz.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Geist"; src: url("fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
+
+/* Escuro (identidade da landing) */
+.dark {
+  --canvas: #17181c; --surface: #202329; --surface-raised: #282c34; --surface-sunken: #121317;
+  --line: #33373f; --line-strong: #454a54;
+  --ink: #f2f2ef; --ink-2: #b7bcc3; --ink-3: #9aa0a8; --ink-inverse: #0a0b0d;
+  --accent: #8e9bff; --accent-soft: #1c2040; --accent-ink: #0a0b0d;
+  --action: #8e9bff; --action-ink: #0a0b0d;
+  --brass: #d6b36e; --brass-soft: #2a2417;
+  --positive: #4fcb95; --positive-soft: #10271e;
+  --negative: #f2847b; --warning: #e6b04c;
+  --shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+  --logo-line: var(--brass);
+}
+/* Claro (branco + verde do produto) */
+.light {
+  --canvas: #e2e7f1; --surface: #ffffff; --surface-raised: #ffffff; --surface-sunken: #eef2f7;
+  --line: #d8dee9; --line-strong: #c3cbd9;
+  --ink: #244c4e; --ink-2: #4c5267; --ink-3: #5a6075; --ink-inverse: #ffffff;
+  --accent: #2d6e57; --accent-soft: #e9f8df; --accent-ink: #ffffff;
+  --action: #9eea6c; --action-ink: #244c4e;
+  --brass: #805f25; --brass-soft: #f4ede0;
+  --positive: #0a7350; --positive-soft: #e5f3ec;
+  --negative: #b3342d; --warning: #8f5b00;
+  /* Sombra tingida do verde da marca, leve: no claro a elevação vem dela. */
+  --shadow: 0 24px 48px -28px rgb(36 76 78 / 0.35), 0 2px 6px -2px rgb(36 76 78 / 0.08);
+  --logo-line: var(--action);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; }
+body { background: var(--canvas); color: var(--ink); font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.post { position: relative; width: 1080px; height: 1350px; overflow: hidden; isolation: isolate; padding: 88px 84px 72px; display: flex; flex-direction: column; }
+
+.display { font-family: "Newsreader", Georgia, serif; font-weight: 400; letter-spacing: -0.025em; line-height: 1.02; }
+.display em { font-style: italic; color: var(--brass); }
+.eyebrow { font-size: 22px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+.mono { font-family: "Geist Mono", ui-monospace, monospace; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); }
+.chip { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 14px; font-size: 18px; }
+
+/* Rodapé comum: marca, site e aviso dos números. */
+.footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: inline-flex; align-items: center; gap: 16px; font-family: "Newsreader", serif; font-size: 40px; letter-spacing: -0.01em; }
+.brand svg { width: 52px; height: 52px; }
+.site { font-size: 22px; color: var(--ink-3); text-align: right; line-height: 1.4; }
+.site b { color: var(--ink-2); font-weight: 500; }
