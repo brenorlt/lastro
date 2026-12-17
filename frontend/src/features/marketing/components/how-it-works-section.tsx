@@ -35,7 +35,6 @@ export function HowItWorksSection() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="Como funciona"
-          tone="brass"
           title="Da bagunça à clareza em três passos."
           description="Sem conectar o banco e sem aprender uma ferramenta complicada."
         />
@@ -43,12 +42,12 @@ export function HowItWorksSection() {
         <ol className="relative mx-auto mt-14 grid max-w-5xl gap-5 md:grid-cols-3">
           <div
             aria-hidden
-            className="via-brass/50 absolute top-[52px] right-[16%] left-[16%] hidden h-px bg-linear-to-r from-transparent to-transparent md:block"
+            className="via-line-strong absolute top-[52px] right-[16%] left-[16%] hidden h-px bg-linear-to-r from-transparent to-transparent md:block"
           />
           {STEPS.map((step, index) => (
             <li key={step.title} className="reveal bg-surface ring-line relative rounded-2xl p-6 ring-1">
               <div className="flex items-center justify-between">
-                <span className="bg-brass-soft text-brass ring-canvas relative flex size-12 items-center justify-center rounded-xl ring-4">
+                <span className="bg-accent-soft text-accent ring-canvas relative flex size-12 items-center justify-center rounded-xl ring-4">
                   <step.icon className="size-5" strokeWidth={1.75} aria-hidden />
                 </span>
                 <span className="text-ink-3 text-2xs font-medium tracking-[0.12em] uppercase">

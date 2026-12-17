@@ -44,7 +44,7 @@ export function ProblemSection() {
         </ul>
 
         <p className="reveal text-ink-2 mt-12 flex items-center justify-center gap-2 text-center text-sm">
-          <ArrowDown className="text-brass size-4" aria-hidden />
+          <ArrowDown className="text-ink-3 size-4" aria-hidden />
           Cada uma dessas frases tem uma tela no Lastro que resolve.
         </p>
       </div>

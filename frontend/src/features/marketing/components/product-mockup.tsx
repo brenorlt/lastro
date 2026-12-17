@@ -6,6 +6,7 @@ import { NetWorthHero } from "@/components/finance/net-worth-hero";
 import { Badge, Card } from "@/components/ui/primitives";
 import { Progress } from "@/components/ui/progress";
 import { formatCurrency } from "@/lib/format";
+import { DEMO_NET_WORTH } from "../data";
 
 const NET_WORTH_SERIES = [182400, 186900, 191300, 195800, 199100, 204600, 210400, 216200, 221300, 228750];
 const MONTHS = ["dez", "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set"];
@@ -173,7 +174,12 @@ export function ProductMockup() {
           </div>
           <div className="p-4 sm:p-8">
             <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-end">
-              <NetWorthHero netWorth={228750.42} assets={271900} liabilities={43150} change={25.4} />
+              <NetWorthHero
+                netWorth={DEMO_NET_WORTH.netWorth}
+                assets={DEMO_NET_WORTH.assets}
+                liabilities={DEMO_NET_WORTH.liabilities}
+                change={25.4}
+              />
               <div className="hidden lg:block">
                 <NetWorthChart />
               </div>
@@ -201,7 +207,7 @@ export function ProductMockup() {
                 </p>
                 <Amount value={42000} className="text-ink mt-3 block text-2xl font-semibold" />
                 <p className="text-ink-3 mt-1 text-xs">de {formatCurrency(60780)} · cobre 4,1 de 6 meses</p>
-                <Progress value={42000} max={60780} tone="brass" className="mt-4" label="Progresso da reserva" />
+                <Progress value={42000} max={60780} tone="accent" className="mt-4" label="Progresso da reserva" />
               </Card>
               <Card className="p-5">
                 <p className="text-ink text-sm font-medium">Para onde foi o dinheiro em setembro</p>

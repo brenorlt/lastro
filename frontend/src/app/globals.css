@@ -73,6 +73,14 @@
 
   /* Sombras tingidas pelo verde-escuro (#244c4e). */
   --shadow-color: 182 37% 22%;
+
+  /* Superfície inversa (painel de IA, card Anual, card do patrimônio). Igual nos dois temas.
+     Contraste sobre #17302F: ink 12,5:1 · ink-2 8,2:1 · brass 7,0:1 · line 1,5:1 (só decorativa). */
+  --surface-inverse: #17302f;
+  --ink-on-inverse: #f2f2ef;
+  --ink-2-on-inverse: #b9c9c6;
+  --brass-on-inverse: #d6b36e;
+  --line-on-inverse: #2f4b49;
 }
 
 .dark {
@@ -123,6 +131,14 @@
   --tour-scrim: rgb(0 0 0 / 0.74);
 
   --shadow-color: 0 0% 0%;
+
+  /* Superfície inversa (painel de IA, card Anual, card do patrimônio). Igual nos dois temas.
+     Contraste sobre #17302F: ink 12,5:1 · ink-2 8,2:1 · brass 7,0:1 · line 1,5:1 (só decorativa). */
+  --surface-inverse: #17302f;
+  --ink-on-inverse: #f2f2ef;
+  --ink-2-on-inverse: #b9c9c6;
+  --brass-on-inverse: #d6b36e;
+  --line-on-inverse: #2f4b49;
 }
 
 @media (prefers-contrast: more) {
@@ -175,6 +191,11 @@
   --color-focus: var(--focus);
   --color-scrim: var(--scrim);
   --color-tour-scrim: var(--tour-scrim);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-ink-on-inverse: var(--ink-on-inverse);
+  --color-ink-2-on-inverse: var(--ink-2-on-inverse);
+  --color-brass-on-inverse: var(--brass-on-inverse);
+  --color-line-on-inverse: var(--line-on-inverse);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -227,6 +248,8 @@
   --animate-fade-in: fade-in 180ms var(--ease-out) both;
   --animate-rise: rise 260ms var(--ease-out) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
+  /* Troca de aba do seletor de produto da landing: parte de 0,6 (nunca nasce apagado). */
+  --animate-tab-in: tab-in 180ms var(--ease-out) both;
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -235,6 +258,10 @@
   @keyframes rise {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes tab-in {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
   }
   @keyframes shimmer {
     from { background-position: 150% 0; }
@@ -507,4 +534,29 @@
 /* Durante um salto para âncora, tudo renderiza com a altura real (ver AnchorScrollFix). */
 :root[data-render-all] .defer-render {
   content-visibility: visible;
+}
+
+/* Painel inverso (--surface-inverse): o foco passa a ser claro, senão o anel #244c4e some no fundo. */
+.on-inverse {
+  --focus: var(--ink-on-inverse);
+  color: var(--ink-on-inverse);
+}
+
+/* Movimento de marketing — só na landing: o card sobe 2px e a seta desliza 2px, 200ms, ease-out.
+   É o quarto movimento permitido (além de fade-in, rise e shimmer) e some com movimento reduzido. */
+@media (prefers-reduced-motion: no-preference) {
+  .mk-lift {
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  }
+  .mk-lift:hover {
+    transform: translateY(-2px);
+  }
+  .mk-arrow {
+    transition: transform 200ms var(--ease-out);
+  }
+  .mk-lift:hover .mk-arrow,
+  a:hover > .mk-arrow,
+  a:focus-visible .mk-arrow {
+    transform: translateX(2px);
+  }
 }

@@ -44,7 +44,7 @@ export function FoundationsSection() {
         id="cores"
         eyebrow="Fundamentos"
         title="Cores por papel"
-        description="Cada cor tem um único significado. O latão (brass) aparece apenas onde o assunto é patrimônio. Contraste WCAG medido sobre o fundo (claro / escuro)."
+        description="Cada cor tem um único significado. O latão (brass) é exclusivo do patrimônio: o número do patrimônio, a linha de lastro e a série do patrimônio nos gráficos. Nunca em títulos, rótulos, ícones, botões ou status. Contraste WCAG medido sobre o fundo (claro / escuro)."
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {COLORS.map((c) => (

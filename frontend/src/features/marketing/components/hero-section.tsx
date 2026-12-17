@@ -1,18 +1,62 @@
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, CreditCard, FileUp, LayoutDashboard, MessagesSquare, Sparkles, Target } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
-import { SIGNUP_CTA, TRIAL_DAYS } from "../data";
+import { SIGNUP_CTA } from "../data";
+import { ChatPreview } from "./ai-connector-section";
+import { FactsStrip } from "./facts-strip";
+import { type HeroTab, HeroProductTabs } from "./hero-product-tabs";
+import { CartoesScene, ExtratoScene, MetasScene } from "./hero-scenes";
 import { ProductMockup } from "./product-mockup";
 
 /** Respostas às objeções mais comuns, coladas no botão. */
 const REASSURANCES = ["Sem cartão de crédito", "Sem conectar seu banco", "Cancele quando quiser"];
 
-/** Fatos do produto (não depoimentos): a prova que dá para dar com honestidade antes de ter clientes. */
-const PROOF = [
-  { value: "0", label: "senhas de banco pedidas a você" },
-  { value: `${TRIAL_DAYS} dias`, label: "com tudo liberado, de graça" },
-  { value: "R$ 0", label: "no plano Grátis depois, se não assinar" },
+/**
+ * Abas do seletor de produto: o H1 promete, as abas provam. Cenas remontadas das prévias que a
+ * página já tinha (mockup, bento e seção de IA), todas renderizadas aqui no servidor.
+ */
+const HERO_TABS: HeroTab[] = [
+  {
+    id: "painel",
+    label: "Painel",
+    icon: <LayoutDashboard aria-hidden />,
+    caption: "Olhe o número grande: é tudo o que você tem, já descontadas as dívidas.",
+    panel: <ProductMockup />,
+  },
+  {
+    id: "extrato",
+    label: "Extrato",
+    icon: <FileUp aria-hidden />,
+    caption: "Solte o OFX ou CSV do banco. Cada linha chega com uma categoria sugerida para você revisar.",
+    panel: <ExtratoScene />,
+  },
+  {
+    id: "cartoes",
+    label: "Cartões",
+    icon: <CreditCard aria-hidden />,
+    caption: "A fatura do mês, o limite livre e cada parcela no lugar certo, antes do vencimento.",
+    panel: <CartoesScene />,
+  },
+  {
+    id: "metas",
+    label: "Metas",
+    icon: <Target aria-hidden />,
+    caption: "Diga quanto e até quando. O Lastro mostra quanto guardar por mês e se você está no ritmo.",
+    panel: <MetasScene />,
+  },
+  {
+    id: "ia",
+    label: "Conversa com IA",
+    icon: <MessagesSquare aria-hidden />,
+    caption: "Pergunte pelo Claude ou pelo Codex. A resposta vem dos seus números, não de palpites.",
+    panel: (
+      <div className="mx-auto w-full max-w-2xl">
+        <ChatPreview />
+        <p className="text-ink-3 mt-4 text-center text-xs">Conversa de demonstração com valores fictícios.</p>
+      </div>
+    ),
+  },
 ];
 
 export function HeroSection() {
@@ -25,7 +69,7 @@ export function HeroSection() {
       />
       <div
         aria-hidden
-        className="from-brass-soft/70 pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-linear-to-b to-transparent"
+        className="from-accent-soft/70 pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-linear-to-b to-transparent"
       />
 
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -45,10 +89,10 @@ export function HeroSection() {
             <ArrowRight className="size-3.5" aria-hidden />
           </a>
 
-          {/* Uma promessa só: o patrimônio líquido. Latão aqui porque o assunto é patrimônio. */}
+          {/* Uma promessa só: o patrimônio líquido. Ênfase em itálico na tinta secundária: o latão fica só no número do patrimônio. */}
           <h1 className="font-display text-ink mt-6 text-[2.6rem] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[4.25rem]">
             Seu patrimônio líquido
-            <span className="text-brass block italic">de verdade, numa tela só.</span>
+            <span className="text-ink-2 block italic">de verdade, numa tela só.</span>
           </h1>
 
           <p className="text-ink-2 mx-auto mt-6 max-w-2xl text-base sm:text-xl sm:leading-8">
@@ -88,7 +132,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      <div className="relative isolate mx-auto mt-16 max-w-5xl px-5 sm:mt-20 sm:px-8">
+      <div className="relative isolate mx-auto mt-14 max-w-5xl px-5 sm:mt-16 sm:px-8">
         {/* Sol nascendo: leque de luz lima (a cor de ação da marca) ancorado na borda da prévia. */}
         <div
           aria-hidden
@@ -99,17 +143,12 @@ export function HeroSection() {
             filter: "blur(36px)",
           }}
         />
-        <ProductMockup />
+        <HeroProductTabs tabs={HERO_TABS} />
       </div>
 
-      <dl className="mx-auto mt-14 grid max-w-3xl grid-cols-3 gap-4 px-5 text-center sm:mt-16 sm:px-8">
-        {PROOF.map((p) => (
-          <div key={p.label} className="flex flex-col-reverse gap-1">
-            <dt className="text-ink-3 text-xs sm:text-sm">{p.label}</dt>
-            <dd className="font-display text-ink num text-3xl tracking-tight sm:text-4xl">{p.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-14 px-5 sm:mt-16 sm:px-8">
+        <FactsStrip />
+      </div>
     </section>
   );
 }

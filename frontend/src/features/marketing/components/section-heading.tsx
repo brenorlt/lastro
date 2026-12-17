@@ -6,8 +6,8 @@ interface SectionHeadingProps {
   title: ReactNode;
   description?: ReactNode;
   align?: "center" | "left";
-  /** brass só onde o assunto é patrimônio/marca; o resto usa tinta neutra. */
-  tone?: "brass" | "muted";
+  /** Sobre o painel inverso (--surface-inverse), com os textos inversos. O latão nunca entra aqui. */
+  inverse?: boolean;
   className?: string;
   id?: string;
 }
@@ -18,7 +18,7 @@ export function SectionHeading({
   title,
   description,
   align = "center",
-  tone = "muted",
+  inverse = false,
   className,
   id,
 }: SectionHeadingProps) {
@@ -27,15 +27,23 @@ export function SectionHeading({
       <p
         className={cn(
           "text-xs font-medium tracking-[0.16em] uppercase",
-          tone === "brass" ? "text-brass" : "text-ink-3",
+          inverse ? "text-ink-2-on-inverse" : "text-ink-3",
         )}
       >
         {eyebrow}
       </p>
-      <h2 id={id} className="font-display text-ink mt-3 text-3xl leading-[1.1] tracking-[-0.02em] sm:text-[2.75rem]">
+      <h2
+        id={id}
+        className={cn(
+          "font-display mt-3 text-3xl leading-[1.1] tracking-[-0.02em] sm:text-[2.75rem]",
+          inverse ? "text-ink-on-inverse" : "text-ink",
+        )}
+      >
         {title}
       </h2>
-      {description && <p className="text-ink-2 mt-4 sm:text-lg">{description}</p>}
+      {description && (
+        <p className={cn("mt-4 sm:text-lg", inverse ? "text-ink-2-on-inverse" : "text-ink-2")}>{description}</p>
+      )}
     </div>
   );
 }

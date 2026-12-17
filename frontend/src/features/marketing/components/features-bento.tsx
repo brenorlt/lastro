@@ -1,6 +1,7 @@
 import { Check, FileUp, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { FeatureIndex } from "./feature-index";
 import { SectionHeading } from "./section-heading";
 
 /* Mini-prévias em HTML/SVG puro: cada bloco mostra a tela real resumida, sem JS. */
@@ -30,7 +31,7 @@ function PatrimonyVisual() {
             <span
               className={cn(
                 "absolute inset-x-0 bottom-0 rounded-t-[4px]",
-                i === bars.length - 1 ? "bg-brass" : "bg-brass/25",
+                i === bars.length - 1 ? "bg-series-1" : "bg-series-1/30",
               )}
               style={{ height: `${h}%` }}
             />
@@ -138,7 +139,7 @@ function ReserveVisual() {
           const fill = Math.max(0, Math.min(1, covered - i));
           return (
             <span key={i} className="bg-surface-sunken relative h-14 flex-1 overflow-hidden rounded-md">
-              <span className="bg-brass/80 absolute inset-x-0 bottom-0" style={{ height: `${fill * 100}%` }} />
+              <span className="bg-accent/80 absolute inset-x-0 bottom-0" style={{ height: `${fill * 100}%` }} />
             </span>
           );
         })}
@@ -166,7 +167,7 @@ function ProjectionVisual() {
             key={l.label}
             d={l.d}
             fill="none"
-            stroke="var(--brass)"
+            stroke="var(--series-1)"
             strokeOpacity={l.o}
             strokeWidth="2"
             strokeDasharray="5 5"
@@ -189,11 +190,14 @@ interface Tile {
   visual: ReactNode;
   className?: string;
   eyebrow: string;
+  /** Âncora usada pela grade de recursos. */
+  id: string;
 }
 
 const TILES: Tile[] = [
   {
     eyebrow: "Patrimônio",
+    id: "recurso-patrimonio",
     title: "Quanto você realmente tem? Uma resposta, não um palpite.",
     description: "Contas, investimentos, imóveis e veículos menos dívidas e financiamentos — num só número, mês a mês.",
     visual: <PatrimonyVisual />,
@@ -201,6 +205,7 @@ const TILES: Tile[] = [
   },
   {
     eyebrow: "Importação",
+    id: "recurso-importacao",
     title: "Seu extrato vira lançamentos em segundos.",
     description:
       "Solte o OFX ou CSV do banco: o Lastro sugere a categoria, aponta duplicatas e nunca importa a mesma linha duas vezes.",
@@ -208,30 +213,35 @@ const TILES: Tile[] = [
   },
   {
     eyebrow: "Cartões",
+    id: "recurso-cartoes",
     title: "A fatura nunca mais é surpresa.",
     description: "Fechamento e vencimento reais, parcelas distribuídas sozinhas e o limite disponível sempre à vista.",
     visual: <CardVisual />,
   },
   {
     eyebrow: "Orçamento",
+    id: "recurso-orcamento",
     title: "O aviso chega antes de estourar.",
     description: "Limite por categoria com alertas em 50%, 80% e 100%. Você corrige a rota no meio do mês, não no fim.",
     visual: <BudgetVisual />,
   },
   {
     eyebrow: "Metas",
+    id: "recurso-metas",
     title: "Sonho com valor, prazo e parcela.",
     description: "Diga quanto e até quando. O Lastro calcula quanto guardar por mês e mostra se você está no ritmo.",
     visual: <GoalVisual />,
   },
   {
     eyebrow: "Reserva de emergência",
+    id: "recurso-reserva",
     title: "Quantos meses você aguenta sem salário?",
     description: "O valor ideal pelo seu custo de vida real, com o progresso a cada aporte.",
     visual: <ReserveVisual />,
   },
   {
     eyebrow: "Projeções",
+    id: "recurso-projecoes",
     title: "Veja seu patrimônio daqui a 10 anos.",
     description:
       "Três cenários com o que você poupa e investe hoje. Estimativas, sempre sinalizadas — nunca promessas.",
@@ -246,7 +256,6 @@ export function FeaturesBento() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="O produto"
-          tone="brass"
           title={
             <>
               Tudo o que o seu dinheiro faz. <span className="text-ink-2 italic">Numa tela só.</span>
@@ -259,12 +268,13 @@ export function FeaturesBento() {
           {TILES.map((t) => (
             <li
               key={t.eyebrow}
+              id={t.id}
               className={cn(
-                "reveal bg-surface ring-line group relative flex flex-col overflow-hidden rounded-2xl p-6 ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:p-7",
+                "reveal bg-surface ring-line group relative flex scroll-mt-32 flex-col overflow-hidden rounded-2xl p-6 ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:p-7",
                 t.className,
               )}
             >
-              <span className="text-brass text-2xs font-medium tracking-[0.14em] uppercase">{t.eyebrow}</span>
+              <span className="text-ink-3 text-2xs font-medium tracking-[0.14em] uppercase">{t.eyebrow}</span>
               <h3 className="text-ink mt-2 text-lg leading-snug font-semibold tracking-tight">{t.title}</h3>
               <p className="text-ink-2 mt-2 text-sm">{t.description}</p>
               <div className="mt-auto">{t.visual}</div>
@@ -272,7 +282,12 @@ export function FeaturesBento() {
           ))}
         </ul>
 
-        <ul className="text-ink-2 mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+        <FeatureIndex />
+
+        <ul
+          aria-label="E mais"
+          className="text-ink-2 mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm"
+        >
           {[
             "Investimentos por classe",
             "Lançamentos recorrentes e parcelados",

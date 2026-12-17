@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { ComponentsSection } from "@/features/design-system/sections/components";
 import { DashboardPreviewSection } from "@/features/design-system/sections/dashboard-preview";
 import { FoundationsSection } from "@/features/design-system/sections/foundations";
+import { LandingSection } from "@/features/design-system/sections/landing";
 
 export const metadata: Metadata = { title: "Design System", robots: { index: false } };
 
@@ -19,6 +20,7 @@ const TOC = [
   ["navegacao", "Navegação"],
   ["estados", "Estados"],
   ["painel", "Prévia do Painel"],
+  ["landing", "Landing"],
 ] as const;
 
 export default function DesignSystemPage() {
@@ -50,6 +52,7 @@ export default function DesignSystemPage() {
         <FoundationsSection />
         <ComponentsSection />
         <DashboardPreviewSection />
+        <LandingSection />
       </main>
     </div>
   );

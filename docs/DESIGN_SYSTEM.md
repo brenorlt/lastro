@@ -12,7 +12,10 @@ dos ativos está livre de dívidas (`components/finance/net-worth-hero.tsx`).
 Por que não é um template: evitamos de propósito o creme com serifa e terracota, o preto com verde-ácido
 e o layout de jornal. A serifa só aparece onde o assunto é patrimônio ou uma headline, lembrando o rigor
 de um extrato impresso. Ela não é a voz da interface. O latão (brass) é **exclusivo do patrimônio** e
-nunca aparece em botões nem em status.
+nunca aparece em botões nem em status. Na prática: **latão só no número do patrimônio, na linha de lastro
+e na série do patrimônio nos gráficos**. Nada de latão em títulos, segundas linhas de H1/H2, rótulos
+(eyebrows), ícones ou barras de outros assuntos (reserva, metas, projeções). Para ênfase em título, use
+itálico Newsreader em `ink-2`.
 
 ## Princípios (Apple HIG aplicado à web)
 
@@ -50,6 +53,28 @@ verde-escuro `#244C4E` como texto forte, cinza `#4C5267` no corpo.
 O fundo escuro era quase preto puro (`#0A0B0D`); subimos a luminância dele e a de `ink-2`/`ink-3`
 porque números e valores secundários (rótulos, legendas) ficavam camuflados nele — contraste
 numérico já passava, mas o efeito perceptual em telas reais era de "cinza sobre preto ilegível".
+
+### Tokens inversos (landing)
+
+Uma superfície escura para criar **um** momento de contraste numa página clara. Iguais nos dois temas;
+contraste medido sobre `surface-inverse`.
+
+| Token | Valor | Uso | Contraste |
+| --- | --- | --- | --- |
+| `surface-inverse` | `#17302F` | Painel de IA, card Anual e card do patrimônio | base |
+| `ink-on-inverse` | `#F2F2EF` | Texto principal sobre o inverso | 12,5:1 |
+| `ink-2-on-inverse` | `#B9C9C6` | Texto secundário sobre o inverso | 8,2:1 |
+| `brass-on-inverse` | `#D6B36E` | **Somente** o número do patrimônio (e a linha de lastro) | 7,0:1 |
+| `line-on-inverse` | `#2F4B49` | Divisória decorativa; nunca carrega informação | 1,5:1 |
+| `action` (lima, já existe) | `#9EEA6C` | Fundo do CTA, com texto `#244C4E` | 9,6:1 / 6,5:1 |
+
+O contêiner inverso leva a classe `.on-inverse`, que troca o `--focus` para `ink-on-inverse` (o anel
+`#244C4E` sumiria no fundo). Brilho sobre o inverso, se houver, só com lima a 18%.
+
+**Regra do painel inverso:** no máximo **um painel inverso por tela**. O painel de IA é o único painel
+inverso da landing. **Exceção controlada:** cards de resultado/destaque que fazem parte do próprio bloco
+(o card do patrimônio na conta "Ativos − Passivos" e o card do plano Anual) podem ser inversos, desde que
+fiquem distantes do painel de IA, com pelo menos uma seção clara entre eles.
 
 Texto sobre o botão primário: `#244C4E` sobre `#9EEA6C` = 6,5:1 (hover `#8BDC56` = 5,6:1); `#0A0B0D` sobre `#8E9BFF` = 7,8:1.
 Com `prefers-contrast: more`, `ink-2`, `ink-3` e `line` escurecem (ou clareiam no escuro).
@@ -99,6 +124,7 @@ zoom e o tamanho de fonte do navegador (200% sem quebra).
 - **Raio concêntrico:** `xs 6` · `sm 8` · `md 12` (controles) · `lg 16` · `xl 22` (cards) · `2xl 28`.
 - **Sombras** em camadas, com a cor da superfície (`--shadow-color`). No escuro quase não aparecem: a elevação vem de `surface-raised`.
 - **Movimento:** 150–260ms, `cubic-bezier(.22,1,.36,1)`. Apenas `fade-in`, `rise` e `shimmer`. `prefers-reduced-motion` desliga tudo. Gráficos sem animação de entrada. Quando o conteúdo substitui um esqueleto, os blocos entram em cascata (`data-reveal` + `.reveal-step` com `--step`, 35ms entre blocos, por seção ou card, nunca por linha de lista); com dados vindos do cache, nada anima.
+- **Movimento de marketing (só na landing):** um quarto movimento permitido, além de `fade-in`, `rise` e `shimmer`: no hover o card sobe 2px (`.mk-lift`) e a seta desliza 2px (`.mk-arrow`), em 200ms `ease-out`. A troca de aba do seletor de produto usa `animate-tab-in` (opacidade de 0,6 a 1 em 180ms: nada nasce apagado abaixo de 4,5:1). `prefers-reduced-motion` desliga tudo. Sem gradientes, sem brilho pulsante, sem rotação automática.
 - **Breakpoints:** `xs 480` · `sm 640` · `md 768` (tab bar → rail) · `lg 1024` (rail → sidebar) · `xl 1280`. Conteúdo com no máximo 1280px.
 
 ## Componentes
@@ -113,6 +139,22 @@ zoom e o tamanho de fonte do navegador (200% sem quebra).
 | Estados | `EmptyState` (educativo, com ação), `ErrorState` (com "Tentar novamente"), `loading.tsx` por rota | `ui/states.tsx` |
 | Finanças | `Amount` (sinal + cor + texto para leitor de tela; modo privacidade), `Delta` (ícone + sinal + cor), `StatTile` (com `explainer`), `NetWorthHero`, `Insight` (com `basis`), `EstimateBadge`/`EstimateDisclaimer` | `finance/*` |
 | Gráficos | `ChartCard` (takeaway, legenda, alternância com tabela), `AreaChart`, `BarChart`, `LineChart` (projeções tracejadas), `DonutChart`, `Sparkline` | `charts/*` |
+
+### Landing (`features/marketing/components`)
+
+A landing é sempre clara (`.marketing-site`) e feita de Server Components. JS só no header, no seletor de
+produto do hero, na análise e no consentimento. Exemplos vivos em `/design-system#landing`.
+
+| Componente | Arquivo | Regras |
+| --- | --- | --- |
+| Navbar flutuante em pílula | `marketing-header.tsx` | Máx. 1152px (`max-w-6xl`), `bg-surface/90` + blur (camada flutuante), 5 links (Produto, IA, Segurança, Preço, Perguntas), CTA lima, alvos ≥ 40px, menu mobile com Esc devolvendo o foco |
+| Abas do hero (seletor de produto) | `hero-product-tabs.tsx` (client) + `hero-scenes.tsx` | Pílula; aba ativa `bg-ink text-ink-inverse` (9,5:1); `tablist`/`tab`/`tabpanel`, setas + Home/End, foco itinerante; cenas renderizadas no servidor e empilhadas (altura estável); sem rotação automática; 2 colunas e alvos de 44px no celular |
+| Faixa de fatos | `facts-strip.tsx` | 4 fatos verificáveis com ícone Lucide em tinta; divisórias em `line` (gap de 1px); 4 colunas / 2×2; nada de número de usuários |
+| Cartões de contexto | `net-worth-equation-section.tsx` | Ativos − Passivos = Patrimônio líquido, com os valores do painel de demonstração (`DEMO_NET_WORTH`) e aviso de fictício; o card do resultado é inverso e o único latão novo (`brass-on-inverse`); operadores lidos por extenso |
+| Card de preço inverso | `pricing-section.tsx` | Só o plano em destaque; mais alto no desktop; economia em reais (sem preço riscado); selo neutro (nunca âmbar); CTA lima; faixa de garantias abaixo |
+| Painel inverso | `ai-connector-section.tsx` | O único painel inverso da página, raio 2xl; a prévia do chat fica numa superfície clara dentro dele (mantém os contrastes do tema claro) |
+| Grade de recursos | `feature-index.tsx` | 8 recursos reais; ícone em quadrado de 40px com `accent-soft`; seta com movimento de marketing; link só para âncora que existe, senão card sem cara de link |
+| Cartões por perfil | `profiles-section.tsx` | 6 perfis atendidos hoje; ícone em `accent-soft`, texto em tinta; cada card nomeia o recurso que resolve |
 
 ### Regras de gráfico
 

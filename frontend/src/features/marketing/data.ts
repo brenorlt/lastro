@@ -26,6 +26,9 @@ export const PRICE_PER_DAY = brl(MONTHLY_PRICE / 30);
 /** "R$ 14,58": quanto o Anual sai por mês. */
 export const ANNUAL_MONTHLY_EQUIVALENT = brl(ANNUAL_PRICE / 12);
 
+/** 125: quanto o Anual economiza em reais sobre 12 meses do Mensal (R$ 300 − R$ 175). */
+export const ANNUAL_SAVINGS = MONTHLY_PRICE * 12 - ANNUAL_PRICE;
+
 /** 42: economia do Anual sobre 12 meses do Mensal, em %. */
 export const ANNUAL_SAVINGS_PERCENT = Math.round((1 - ANNUAL_PRICE / (MONTHLY_PRICE * 12)) * 100);
 
@@ -43,6 +46,8 @@ export interface Plan {
   featured?: boolean;
   /** Selo do cartão em destaque. */
   badge?: string;
+  /** Economia em reais, logo acima do preço (só no plano em destaque). */
+  savingsNote?: string;
   features: string[];
 }
 
@@ -95,10 +100,24 @@ export const PLANS: Plan[] = [
     period: "ano",
     priceNote: `Equivale a ${ANNUAL_MONTHLY_EQUIVALENT} por mês.`,
     featured: true,
-    badge: `${ANNUAL_SAVINGS_PERCENT}% de economia`,
+    badge: "Menor preço por mês",
+    savingsNote: `Economize R$ ${ANNUAL_SAVINGS} por ano`,
     features: PAID_FEATURES,
   },
 ];
+
+/** Garantias abaixo dos cartões de preço: frases que o site já usa no FAQ e na seção de preço. */
+export const PRICING_GUARANTEES = [
+  "Pix, boleto ou cartão",
+  "Sem fidelidade",
+  "Seus dados ficam guardados se você voltar ao Grátis",
+] as const;
+
+/**
+ * Valores do painel de demonstração (fictícios), usados no mockup do hero, no bento e nos
+ * cartões da conta do patrimônio. Ativos − passivos = patrimônio líquido, sempre fechando.
+ */
+export const DEMO_NET_WORTH = { assets: 271900.42, liabilities: 43150, netWorth: 228750.42 } as const;
 
 /** Bancos da faixa "importe o extrato de": só os logos leves de /public/banks (os de 20–90 KB ficam de fora). */
 export const STRIP_BANKS = [
@@ -170,7 +189,7 @@ export interface FaqItem {
 export const FAQS: FaqItem[] = [
   {
     question: "Quanto custa o Lastro?",
-    answer: `Há três planos. O Grátis custa R$ 0 para sempre, com até ${FREE_LIMITS.accounts} contas, ${FREE_LIMITS.cards} cartão, ${FREE_LIMITS.importsPerMonth} importação por mês e ${FREE_LIMITS.goals} meta. O Mensal sai por R$ ${MONTHLY_PRICE}/mês e o Anual por R$ ${ANNUAL_PRICE}/ano (${ANNUAL_MONTHLY_EQUIVALENT} por mês, ${ANNUAL_SAVINGS_PERCENT}% de economia), os dois com tudo liberado. Você paga por Pix, boleto ou cartão: cada pagamento à vista libera um mês ou um ano, e no cartão também dá para assinar com renovação automática.`,
+    answer: `Há três planos. O Grátis custa R$ 0 para sempre, com até ${FREE_LIMITS.accounts} contas, ${FREE_LIMITS.cards} cartão, ${FREE_LIMITS.importsPerMonth} importação por mês e ${FREE_LIMITS.goals} meta. O Mensal sai por R$ ${MONTHLY_PRICE}/mês e o Anual por R$ ${ANNUAL_PRICE}/ano (${ANNUAL_MONTHLY_EQUIVALENT} por mês, uma economia de R$ ${ANNUAL_SAVINGS} por ano), os dois com tudo liberado. Você paga por Pix, boleto ou cartão: cada pagamento à vista libera um mês ou um ano, e no cartão também dá para assinar com renovação automática.`,
   },
   {
     question: "Como funciona o teste grátis?",
