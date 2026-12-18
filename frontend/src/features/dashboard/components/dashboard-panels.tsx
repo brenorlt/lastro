@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Amount } from "@/components/finance/amount";
 import { IconButton } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Card, CardHeader } from "@/components/ui/primitives";
+import { Card, CardHeader, CardNoticeIcon } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { parseISODate, todayISO } from "@/lib/dates";
 import { formatCurrency, formatPercent, toNumber } from "@/lib/format";
@@ -38,7 +38,7 @@ export function MonthSummary({ flow, hidden, isCurrentMonth, className }: { flow
   ];
 
   return (
-    <Card className={cn("flex flex-col p-5 sm:p-6", className)}>
+    <Card padding="lg" className={cn("flex flex-col", className)}>
       <h2 className="text-sm font-medium text-ink">{isCurrentMonth ? "Seu mês até agora" : "Resumo do mês"}</h2>
       <p className="mt-1 text-sm text-ink-2 [&_strong]:num [&_strong]:font-semibold [&_strong]:text-ink">{verdict}</p>
 
@@ -271,11 +271,8 @@ export function GettingStarted({ state, onDismiss }: { state: SetupState; onDism
 
 export function ClaudePromo({ onDismiss }: { onDismiss: () => void }) {
   return (
-    <Card className="relative mb-8 flex flex-col gap-4 overflow-hidden p-5 pr-12 sm:flex-row sm:items-center sm:p-6 sm:pr-14">
-      <span aria-hidden className="bg-brass absolute inset-y-0 left-0 w-1" />
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brass-soft text-brass">
-        <MessagesSquare className="size-5" aria-hidden />
-      </span>
+    <Card tone="notice" padding="lg" className="mb-8 flex flex-col gap-4 pr-12 sm:flex-row sm:items-center sm:pr-14">
+      <CardNoticeIcon icon={MessagesSquare} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink">Novo: use o Lastro conversando com o Claude</p>
         <p className="text-sm text-ink-2">

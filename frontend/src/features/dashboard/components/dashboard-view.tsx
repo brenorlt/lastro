@@ -7,7 +7,7 @@ import { NetWorthHero } from "@/components/finance/net-worth-hero";
 import { StatTile } from "@/components/finance/stat-tile";
 import { IconButton } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Card, Skeleton } from "@/components/ui/primitives";
+import { Card, CardNoticeIcon, Skeleton } from "@/components/ui/primitives";
 import { Progress } from "@/components/ui/progress";
 import { ErrorState } from "@/components/ui/states";
 import { MonthNavigator } from "@/features/transactions/components/filters-bar";
@@ -34,18 +34,59 @@ function greeting(name: string) {
   return `${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}, ${first}`;
 }
 
+/* Mesma grade e mesmos cards do painel carregado, para nada pular quando os dados chegam. */
 function DashboardSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Carregando painel" className="space-y-10">
-      <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
-        <div className="space-y-4"><Skeleton className="h-3 w-32" /><Skeleton className="h-14 w-72" /><Skeleton className="h-3 w-full max-w-xl" /></div>
-        <Card className="space-y-4 p-6"><Skeleton className="h-4 w-40" />{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</Card>
+    <div aria-busy="true" aria-label="Carregando painel" className="space-y-4">
+      <div className="grid gap-10 pb-6 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+        <div>
+          <Skeleton className="h-3 w-36" />
+          <Skeleton className="mt-3 h-12 w-64 sm:h-[60px] sm:w-80" />
+          <Skeleton className="mt-8 h-px w-full max-w-xl" />
+          <div className="mt-3 flex max-w-xl justify-between"><Skeleton className="h-3 w-24" /><Skeleton className="h-3 w-24" /></div>
+        </div>
+        <MonthSummarySkeleton />
       </div>
-      <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => <Card key={i} className="space-y-3 p-5"><Skeleton className="h-3 w-24" /><Skeleton className="h-7 w-32" /></Card>)}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile.Skeleton footer="link" />
+        <StatTile.Skeleton footer="link" />
+        {/* Reserva configurada: barra + frase. É o rodapé mais alto e define a altura da linha. */}
+        <StatTile.Skeleton footer="progress" />
+        <StatTile.Skeleton footer="text" />
       </div>
-      <Card className="p-6"><Skeleton className="h-64 w-full rounded-md" /></Card>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card.Skeleton rows={2} />
+        <Card.Skeleton rows={2} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <Card key={i} padding="lg" className="space-y-4">
+            <Skeleton className="h-3.5 w-32" />
+            <Skeleton className="h-48 w-full rounded-md" />
+          </Card>
+        ))}
+      </div>
     </div>
+  );
+}
+
+/* Forma do MonthSummary: título, frase de duas linhas, Entrou/Saiu, barra e o “Sobrou”. */
+function MonthSummarySkeleton() {
+  return (
+    <Card padding="lg" className="flex flex-col">
+      <div className="flex h-5 items-center"><Skeleton className="h-3.5 w-32" /></div>
+      <div className="mt-1 flex h-10 flex-col justify-around"><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/5" /></div>
+      <div className="mt-5 space-y-2.5">
+        {[0, 1].map((i) => (
+          <div key={i} className="flex h-[21px] items-center justify-between"><Skeleton className="h-3 w-16" /><Skeleton className="h-3 w-24" /></div>
+        ))}
+      </div>
+      <Skeleton className="mt-3 h-2 w-full rounded-full" />
+      <div className="mt-5 flex h-[49px] items-end justify-between border-t border-line pt-4">
+        <Skeleton className="mb-1.5 h-3.5 w-14" />
+        <Skeleton className="h-7 w-32" />
+      </div>
+    </Card>
   );
 }
 
@@ -107,9 +148,9 @@ export function DashboardView() {
 
       {/* O onboarding é opcional: quem pulou pode fazê-lo por aqui, ou fechar o convite de vez. */}
       {user && !user.onboardingCompleted && !onboardingInviteDismissed && (
-        <Card className="relative mb-8 flex flex-col gap-4 p-5 pr-12 sm:flex-row sm:items-center sm:justify-between sm:p-6 sm:pr-14">
+        <Card tone="notice" padding="lg" className="mb-8 flex flex-col gap-4 pr-12 sm:flex-row sm:items-center sm:justify-between sm:pr-14">
           <div className="flex items-start gap-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brass-soft text-brass"><Compass className="size-5" aria-hidden /></span>
+            <CardNoticeIcon icon={Compass} />
             <div>
               <p className="text-sm font-medium text-ink">Monte sua primeira visão financeira</p>
               <p className="text-sm text-ink-2">Sete perguntas rápidas e o Lastro calcula patrimônio, reserva ideal e sua primeira meta.</p>
