@@ -1,8 +1,9 @@
 "use client";
 
+import { Clock } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardBody, Skeleton } from "@/components/ui/primitives";
+import { Card, CardBody, CardNoticeIcon, Skeleton } from "@/components/ui/primitives";
 import { ErrorState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toaster";
 import { formatDate } from "@/lib/format";
@@ -21,18 +22,17 @@ function TrialExtensionCard() {
       onError: (err) => toast.error(userMessage(err)),
     });
   return (
-    <Card className="mb-6">
-      <CardBody className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-ink text-sm font-medium">Ganhe mais 7 dias grátis</p>
-          <p className="text-ink-2 text-sm">
-            O teste acabou antes de dar tempo? Libere mais 7 dias com tudo incluído, sem cartão. Vale uma vez por conta.
-          </p>
-        </div>
-        <Button className="shrink-0" onClick={onClick} loading={extend.isPending}>
-          Ganhar mais 7 dias
-        </Button>
-      </CardBody>
+    <Card tone="notice" padding="lg" className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+      <CardNoticeIcon icon={Clock} />
+      <div className="min-w-0 flex-1">
+        <p className="text-ink text-sm font-medium">Ganhe mais 7 dias grátis</p>
+        <p className="text-ink-2 text-sm">
+          O teste acabou antes de dar tempo? Libere mais 7 dias com tudo incluído, sem cartão. Vale uma vez por conta.
+        </p>
+      </div>
+      <Button className="shrink-0" onClick={onClick} loading={extend.isPending}>
+        Ganhar mais 7 dias
+      </Button>
     </Card>
   );
 }

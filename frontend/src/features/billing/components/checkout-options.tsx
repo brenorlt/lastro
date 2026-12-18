@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import type { BillingPlan } from "@/types/billing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge, Card, CardBody, CardHeader } from "@/components/ui/primitives";
+import { Badge, Card, CardBody, CardFooter, CardHeader } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/toaster";
 import { userMessage } from "@/services/api-error";
 import { useBillingStatus, useCheckoutBoleto, useCheckoutCard, useCheckoutPix, useCheckoutSubscription } from "../api";
@@ -207,10 +207,8 @@ export function CheckoutOptions() {
     <>
       <PlanPicker value={plan} onChange={choosePlan} prices={prices} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="ring-accent relative ring-2">
-          <Badge tone="accent" className="absolute -top-3 left-5">
-            Recomendado
-          </Badge>
+        {/* flex-col + CardFooter: os botões dos dois cartões ficam na mesma linha. */}
+        <Card tone="highlight" badge="Recomendado" className="flex flex-col">
           <CardHeader
             title={
               <span className="flex items-center gap-2">
@@ -219,7 +217,7 @@ export function CheckoutOptions() {
             }
             description={`${planPrice}/${unit} · renova sozinho a cada ${unit}`}
           />
-          <CardBody className="space-y-3">
+          <CardBody className="pb-3 sm:pb-3">
             <ul className="text-ink-2 space-y-1.5 text-xs">
               <li className="flex items-center gap-2">
                 <Check className="text-positive size-3.5 shrink-0" aria-hidden /> Não volta para o Grátis por esquecimento
@@ -228,6 +226,8 @@ export function CheckoutOptions() {
                 <Check className="text-positive size-3.5 shrink-0" aria-hidden /> Cancele quando quiser, sem multa
               </li>
             </ul>
+          </CardBody>
+          <CardFooter>
             <Button
               className="w-full"
               // Segue "carregando" depois do sucesso: o redirect para a AbacatePay ainda vai acontecer.
@@ -242,10 +242,10 @@ export function CheckoutOptions() {
             >
               Assinar com cartão
             </Button>
-          </CardBody>
+          </CardFooter>
         </Card>
 
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader
             title={
               <span className="flex items-center gap-2">
@@ -254,7 +254,7 @@ export function CheckoutOptions() {
             }
             description={`${planPrice} · ${grants}`}
           />
-          <CardBody>
+          <CardFooter className="pt-4">
             <Button
               variant="secondary"
               className="w-full"
@@ -269,7 +269,7 @@ export function CheckoutOptions() {
             >
               Pagar com cartão
             </Button>
-          </CardBody>
+          </CardFooter>
         </Card>
 
         <Card className={method === "pix" ? "ring-accent ring-2" : undefined}>

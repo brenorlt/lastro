@@ -8,7 +8,7 @@ import { Button, IconButton } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EntityIcon } from "@/components/ui/entity-icon";
-import { Badge, Card, Skeleton } from "@/components/ui/primitives";
+import { Badge, Card, CardAction, Skeleton } from "@/components/ui/primitives";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -47,12 +47,12 @@ function GoalCard({ g, hidden, onOpen, onEdit, onStatus, onDelete }: {
   onDelete: () => void;
 }) {
   return (
-    <Card className={cn("relative flex flex-col gap-5 p-5 transition-shadow hover:shadow-md", g.status === "PAUSED" && "opacity-75")}>
+    <Card interactive padding="md" className={cn("flex flex-col gap-5", g.status === "PAUSED" && "opacity-75")}>
       <div className="flex items-start gap-3">
         <EntityIcon icon={g.icon} color={g.color} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-medium text-ink">
-            <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent">{g.name}</button>
+            <CardAction onClick={onOpen}>{g.name}</CardAction>
           </h3>
           <p className="truncate text-xs text-ink-3">{goalCategoryLabel(g.category)}{g.priority === "HIGH" ? " · prioridade alta" : ""}</p>
         </div>

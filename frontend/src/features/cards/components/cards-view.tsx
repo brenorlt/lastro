@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Amount } from "@/components/finance/amount";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Skeleton } from "@/components/ui/primitives";
+import { Badge, Card, CardAction, Skeleton } from "@/components/ui/primitives";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,12 +23,12 @@ function CardTile({ c, hidden }: { c: CreditCard; hidden: boolean }) {
   const status = inv ? INVOICE_STATUS[inv.status] : null;
   const money = (v: string) => (hidden ? "R$ ••••" : formatCurrency(v));
   return (
-    <Card className="group relative flex flex-col gap-5 p-5 transition-shadow hover:shadow-md">
+    <Card interactive padding="md" className="flex flex-col gap-5">
       <CardVisual name={c.name} brand={c.brand} color={c.color} lastFour={c.lastFourDigits} institution={c.institution} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-medium text-ink">
-            <Link href={`/cartoes/${c.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent">{c.name}</Link>
+            <CardAction asChild><Link href={`/cartoes/${c.id}`}>{c.name}</Link></CardAction>
           </h3>
           <p className="text-xs text-ink-3">Fecha dia {c.closingDay} · vence dia {c.dueDay}</p>
         </div>
