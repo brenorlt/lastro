@@ -127,7 +127,7 @@ export function GoalsView() {
 
       {query.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando metas">
-          {[0, 1, 2].map((i) => <Card key={i} className="space-y-5 p-5"><Skeleton className="h-10 w-40" /><Skeleton className="h-2 w-full" /><Skeleton className="h-3 w-48" /></Card>)}
+          {[0, 1, 2].map((i) => <Card padding="md" key={i} className="space-y-5"><Skeleton className="h-10 w-40" /><Skeleton className="h-2 w-full" /><Skeleton className="h-3 w-48" /></Card>)}
         </div>
       ) : query.isError ? (
         <Card><ErrorState description={userMessage(query.error)} onRetry={() => void query.refetch()} /></Card>

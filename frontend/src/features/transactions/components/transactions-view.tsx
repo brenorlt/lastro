@@ -34,7 +34,7 @@ function Totals({ totals, hidden }: { totals: TransactionTotals; hidden: boolean
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {items.map((i) => (
-        <Card key={i.label} className="p-4">
+        <Card padding="sm" key={i.label}>
           <dt className="text-xs text-ink-3">{i.label}</dt>
           <dd><Amount value={i.value} hidden={hidden} className={cn("mt-1 block text-lg font-semibold", i.tone)} /></dd>
           {toNumber(i.pending) > 0 && (
@@ -44,7 +44,7 @@ function Totals({ totals, hidden }: { totals: TransactionTotals; hidden: boolean
           )}
         </Card>
       ))}
-      <Card className="col-span-2 p-4 sm:col-span-1">
+      <Card padding="sm" className="col-span-2 sm:col-span-1">
         <dt className="text-xs text-ink-3">Resultado do período</dt>
         <dd>
           <Amount value={totals.net} hidden={hidden} className={cn("mt-1 block text-lg font-semibold", net < 0 ? "text-negative" : "text-ink")} />
@@ -140,7 +140,7 @@ export function TransactionsView() {
 
       {meta ? <Totals totals={meta.totals} hidden={hidden} /> : list.isPending && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-hidden>
-          {[0, 1, 2].map((i) => <Card key={i} className={cn("space-y-2 p-4", i === 2 && "col-span-2 sm:col-span-1")}><Skeleton className="h-3 w-16" /><Skeleton className="h-6 w-28" /></Card>)}
+          {[0, 1, 2].map((i) => <Card padding="sm" key={i} className={cn("space-y-2", i === 2 && "col-span-2 sm:col-span-1")}><Skeleton className="h-3 w-16" /><Skeleton className="h-6 w-28" /></Card>)}
         </div>
       )}
 

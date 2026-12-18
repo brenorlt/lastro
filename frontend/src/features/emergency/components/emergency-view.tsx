@@ -38,7 +38,7 @@ export function EmergencyView() {
       />
 
       {query.isPending ? (
-        <Card className="space-y-4 p-6" aria-busy="true" aria-label="Carregando reserva"><Skeleton className="h-12 w-56" /><Skeleton className="h-2 w-full" /><Skeleton className="h-20 w-full" /></Card>
+        <Card padding="lg" className="space-y-4" aria-busy="true" aria-label="Carregando reserva"><Skeleton className="h-12 w-56" /><Skeleton className="h-2 w-full" /><Skeleton className="h-20 w-full" /></Card>
       ) : query.isError ? (
         <Card><ErrorState description={userMessage(query.error)} onRetry={() => void query.refetch()} /></Card>
       ) : !f ? (

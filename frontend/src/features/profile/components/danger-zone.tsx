@@ -41,7 +41,7 @@ export function DangerZone() {
 
   return (
     <SettingsSection id="excluir" title="Excluir conta" description="Remove definitivamente sua conta e todos os seus dados.">
-      <Card className="flex flex-col gap-4 p-5 ring-negative/30 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <Card padding="lg" className="flex flex-col gap-4 ring-negative/30 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-2">
           Contas, lançamentos, metas, investimentos e histórico serão apagados. <strong className="font-medium text-ink">Esta ação não pode ser desfeita.</strong>
         </p>

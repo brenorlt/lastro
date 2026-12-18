@@ -292,7 +292,7 @@ export function ImportView() {
         breadcrumbs={[{ label: "Lastro", href: "/painel" }, { label: "Lançamentos", href: "/lancamentos" }, { label: "Importar" }]}
       />
 
-      <Card className="space-y-5 p-5 sm:p-6">
+      <Card padding="lg" className="space-y-5">
         <Field label="De qual conta ou cartão é este extrato?" hint="Receitas vão para a conta; no cartão entram só as compras.">
           <PaymentSourceSelect accountId={target.accountId} creditCardId={target.creditCardId} onChange={onTarget} />
         </Field>

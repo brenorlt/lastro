@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { useUiStore } from "@/stores/ui-store";
 import { DeltaLine, StatTile } from "../stat-tile";
 
 describe("StatTile", () => {
@@ -33,5 +34,23 @@ describe("StatTile", () => {
   it("StatTile.Skeleton avisa que está carregando", () => {
     render(<StatTile.Skeleton footer="progress" />);
     expect(screen.getByLabelText("Carregando")).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("display mostra um número que não é dinheiro, com a cor do tone", () => {
+    render(<StatTile size="sm" label="Rentabilidade %" display="−3,2%" tone="negative" />);
+    expect(screen.getByText("−3,2%")).toHaveClass("text-negative", "num");
+  });
+
+  it("value em dinheiro some no modo privacidade; display continua visível", () => {
+    useUiStore.setState({ privacyMode: true });
+    render(
+      <>
+        <StatTile label="Receitas" value={9800} />
+        <StatTile label="Taxa de poupança" display="22,0%" />
+      </>,
+    );
+    expect(screen.getByLabelText("Valor oculto")).toBeInTheDocument();
+    expect(screen.getByText("22,0%")).toBeInTheDocument();
+    useUiStore.setState({ privacyMode: false });
   });
 });

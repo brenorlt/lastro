@@ -73,10 +73,10 @@ export function InvestmentsView() {
       ) : (
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Card className="p-4"><dt className="text-xs text-ink-3">Patrimônio investido</dt><dd><Amount value={toNumber(meta.totalCurrent) + unallocated} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
-            <Card className="p-4"><dt className="text-xs text-ink-3">Valor aplicado</dt><dd><Amount value={meta.totalInvested} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
-            <Card className="p-4"><dt className="text-xs text-ink-3">Rentabilidade</dt><dd className="mt-1"><Profit value={meta.profit} percent={meta.profitPercent} hidden={hidden} /></dd></Card>
-            <Card className="p-4"><dt className="text-xs text-ink-3">Proventos líquidos</dt><dd><Amount value={meta.totalIncome} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
+            <Card padding="sm"><dt className="text-xs text-ink-3">Patrimônio investido</dt><dd><Amount value={toNumber(meta.totalCurrent) + unallocated} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
+            <Card padding="sm"><dt className="text-xs text-ink-3">Valor aplicado</dt><dd><Amount value={meta.totalInvested} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
+            <Card padding="sm"><dt className="text-xs text-ink-3">Rentabilidade</dt><dd className="mt-1"><Profit value={meta.profit} percent={meta.profitPercent} hidden={hidden} /></dd></Card>
+            <Card padding="sm"><dt className="text-xs text-ink-3">Proventos líquidos</dt><dd><Amount value={meta.totalIncome} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
           </dl>
 
           <div className="grid gap-4 lg:grid-cols-3">

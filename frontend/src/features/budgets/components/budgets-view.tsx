@@ -95,7 +95,7 @@ export function BudgetsView() {
       <div className="mb-6"><MonthNavigator value={month} onChange={setMonth} /></div>
 
       {query.isPending ? (
-        <Card className="space-y-4 p-6" aria-busy="true" aria-label="Carregando orçamentos">
+        <Card padding="lg" className="space-y-4" aria-busy="true" aria-label="Carregando orçamentos">
           <Skeleton className="h-6 w-48" /><Skeleton className="h-2 w-full" />
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
         </Card>
@@ -105,7 +105,7 @@ export function BudgetsView() {
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem] lg:items-start">
           <div className="space-y-4">
             {meta && budgets.length > 0 && (
-              <Card className="p-5 sm:p-6">
+              <Card padding="lg">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <p className="text-xs text-ink-3">Gasto no mês</p>

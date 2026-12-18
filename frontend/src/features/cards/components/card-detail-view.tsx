@@ -103,7 +103,7 @@ export function CardDetailView({ id }: { id: string }) {
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr] lg:items-start">
         <div className="space-y-4">
           <CardVisual name={c.name} brand={c.brand} color={c.color} lastFour={c.lastFourDigits} institution={c.institution} />
-          <Card className="p-5">
+          <Card padding="md">
             <p className="text-xs text-ink-3">Limite disponível</p>
             <Amount value={c.availableLimit} hidden={hidden} className={cn("mt-1 block text-2xl font-semibold tracking-tight", c.overLimit ? "text-negative" : "text-ink")} />
             <Progress className="mt-4" value={c.usagePercent} tone={c.overLimit ? "negative" : c.usagePercent >= 80 ? "warning" : "accent"} label="Limite usado" />
@@ -139,10 +139,10 @@ export function CardDetailView({ id }: { id: string }) {
           </nav>
 
           {!inv ? (
-            <Card className="space-y-3 p-6" aria-busy="true"><Skeleton className="h-8 w-40" /><Skeleton className="h-24 w-full" /></Card>
+            <Card padding="lg" className="space-y-3" aria-busy="true"><Skeleton className="h-8 w-40" /><Skeleton className="h-24 w-full" /></Card>
           ) : (
             <>
-              <Card className={cn("p-5 sm:p-6 transition-opacity", invoice.isFetching && "opacity-70")}>
+              <Card padding="lg" className={cn("transition-opacity", invoice.isFetching && "opacity-70")}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">

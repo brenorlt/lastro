@@ -112,7 +112,7 @@ export function AccountsView() {
       {query.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando contas">
           {Array.from({ length: 3 }, (_, i) => (
-            <Card key={i} className="space-y-6 p-5">
+            <Card padding="md" key={i} className="space-y-6">
               <div className="flex gap-3"><Skeleton className="size-10 rounded-md" /><div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-32" /><Skeleton className="h-3 w-20" /></div></div>
               <Skeleton className="h-6 w-36" />
             </Card>

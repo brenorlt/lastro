@@ -73,9 +73,9 @@ export function CardsView() {
 
       {meta && cards.length > 0 && status === "ACTIVE" && (
         <dl className="mb-8 grid gap-3 sm:grid-cols-3">
-          <Card className="p-4"><dt className="text-xs text-ink-3">Limite total</dt><dd><Amount value={meta.totalLimit} hidden={hidden} className="mt-1 block text-lg font-semibold" /></dd></Card>
-          <Card className="p-4"><dt className="text-xs text-ink-3">Limite usado</dt><dd><Amount value={meta.totalUsed} hidden={hidden} className="mt-1 block text-lg font-semibold" /></dd><dd className="text-2xs text-ink-3">inclui parcelas futuras</dd></Card>
-          <Card className="p-4">
+          <Card padding="sm"><dt className="text-xs text-ink-3">Limite total</dt><dd><Amount value={meta.totalLimit} hidden={hidden} className="mt-1 block text-lg font-semibold" /></dd></Card>
+          <Card padding="sm"><dt className="text-xs text-ink-3">Limite usado</dt><dd><Amount value={meta.totalUsed} hidden={hidden} className="mt-1 block text-lg font-semibold" /></dd><dd className="text-2xs text-ink-3">inclui parcelas futuras</dd></Card>
+          <Card padding="sm">
             <dt className="text-xs text-ink-3">Próximo vencimento</dt>
             {meta.nextDue ? (
               <>
@@ -96,7 +96,7 @@ export function CardsView() {
 
       {query.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando cartões">
-          {[0, 1].map((i) => <Card key={i} className="space-y-4 p-5"><Skeleton className="aspect-[1.586] w-full rounded-xl" /><Skeleton className="h-4 w-32" /></Card>)}
+          {[0, 1].map((i) => <Card padding="md" key={i} className="space-y-4"><Skeleton className="aspect-[1.586] w-full rounded-xl" /><Skeleton className="h-4 w-32" /></Card>)}
         </div>
       ) : query.isError ? (
         <Card><ErrorState description={userMessage(query.error)} onRetry={() => void query.refetch()} /></Card>

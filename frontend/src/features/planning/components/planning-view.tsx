@@ -134,7 +134,7 @@ export function PlanningView() {
           ["Gasto médio", b.averageMonthlyExpense],
           ["Sobra média", b.averageMonthlySurplus],
         ].map(([label, v]) => (
-          <Card key={label} className="p-4">
+          <Card padding="sm" key={label}>
             <dt className="text-xs text-ink-3">{label}</dt>
             <dd className={cn("num mt-1 text-lg font-semibold", toNumber(v!) < 0 ? "text-negative" : "text-ink")}>{formatCurrency(v!)}</dd>
           </Card>
@@ -151,7 +151,7 @@ export function PlanningView() {
               const out = depletionYear(r.points);
               return (
                 <li key={r.key}>
-                  <Card className={cn("p-4", r.key === "base" && "ring-2 ring-accent")}>
+                  <Card padding="sm" className={cn(r.key === "base" && "ring-2 ring-accent")}>
                     <p className="flex items-center gap-2 text-xs text-ink-3">
                       <span aria-hidden className="h-0.5 w-3 border-t-2 border-dashed" style={{ borderColor: SCENARIO_COLORS[r.key] }} />
                       {r.label}
@@ -202,7 +202,7 @@ export function PlanningView() {
           </ChartCard>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="p-5">
+            <Card padding="md">
               <p className="text-xs text-ink-3">Composição no cenário base</p>
               <div className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between"><span className="text-ink-2">Patrimônio de hoje</span><span className="num font-medium text-ink">{formatCurrency(base.startWealth)}</span></div>
@@ -214,7 +214,7 @@ export function PlanningView() {
                 <div className="flex justify-between"><span className="text-ink-2">Rendimentos estimados</span><span className="num font-medium text-ink">{formatCurrency(baseFinal.returns)}</span></div>
               </div>
             </Card>
-            <Card className="p-5">
+            <Card padding="md">
               <p className="flex items-center gap-2 text-xs text-ink-3"><Flag className="size-3.5" aria-hidden /> Independência financeira</p>
               {fi ? (
                 <p className="mt-2 text-sm text-ink-2">

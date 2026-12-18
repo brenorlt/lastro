@@ -138,7 +138,7 @@ export function GuideLayout({
             <ol className="space-y-4">
               {steps.map((s, i) => (
                 <li key={s.title} className="@container">
-                  <Card className="grid gap-5 p-5 sm:p-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] @xl:items-center">
+                  <Card padding="lg" className="grid gap-5 @xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] @xl:items-center">
                     <div className="min-w-0">
                       <p className="text-brass text-2xs font-medium tracking-[0.12em] uppercase">Passo {i + 1}</p>
                       <h3 className="text-ink mt-1 text-base font-semibold">{s.title}</h3>
@@ -190,10 +190,10 @@ export function GuideLayout({
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <Card className="p-5">
+          <Card padding="md">
             <ExampleChat />
           </Card>
-          <Card className="space-y-5 p-5">
+          <Card padding="md" className="space-y-5">
             <PermissionList title={`O ${appName} poderá`} items={CAN} tone="can" />
             <div className="border-line border-t" />
             <PermissionList title="Não poderá" items={CANNOT} tone="cannot" />

@@ -20,9 +20,8 @@ export interface StatDelta {
 
 type StatTileSize = "sm" | "md";
 
-interface StatTileProps {
+interface StatTileBase {
   label: string;
-  value: MoneyInput;
   icon?: LucideIcon;
   /** Explicação curta do que o número significa, em linguagem simples. */
   explainer?: string;
@@ -32,8 +31,15 @@ interface StatTileProps {
   flow?: "income" | "expense" | "neutral";
   /** md: painel (padrão). sm: listas densas, como relatórios. */
   size?: StatTileSize;
+  /** Cor do número: positive (ganho) ou negative (perda). Padrão: tinta normal. */
+  tone?: "positive" | "negative";
   className?: string;
 }
+
+/** Dinheiro em `value` (respeita o modo privacidade) ou outro número já formatado em `display` (percentual, “—”). */
+type StatTileProps = StatTileBase & ({ value: MoneyInput; display?: never } | { display: ReactNode; value?: never });
+
+const TONE = { positive: "text-positive", negative: "text-negative" } as const;
 
 const BOX: Record<StatTileSize, string> = {
   sm: "flex min-w-0 flex-col gap-2 p-4",
@@ -45,7 +51,7 @@ const VALUE: Record<StatTileSize, string> = {
   md: "text-lg sm:text-2xl",
 };
 
-function StatTileRoot({ label, value, icon: Icon, explainer, delta, footer, flow, size = "md", className }: StatTileProps) {
+function StatTileRoot({ label, value, display, icon: Icon, explainer, delta, footer, flow, size = "md", tone, className }: StatTileProps) {
   const hidden = useUiStore((s) => s.privacyMode);
   return (
     <Card className={cn(BOX[size], className)}>
@@ -60,12 +66,16 @@ function StatTileRoot({ label, value, icon: Icon, explainer, delta, footer, flow
           </Tooltip>
         )}
       </div>
-      <Amount
-        value={value}
-        flow={flow}
-        hidden={hidden}
-        className={cn("whitespace-normal break-words font-semibold tracking-tight text-ink", VALUE[size])}
-      />
+      {display !== undefined ? (
+        <span className={cn("num whitespace-normal break-words font-semibold tracking-tight text-ink", VALUE[size], tone && TONE[tone])}>{display}</span>
+      ) : (
+        <Amount
+          value={value ?? 0}
+          flow={flow}
+          hidden={hidden}
+          className={cn("whitespace-normal break-words font-semibold tracking-tight text-ink", VALUE[size], tone && TONE[tone])}
+        />
+      )}
       {(delta || footer) && (
         <div className="mt-auto space-y-1.5">
           {delta && <DeltaLine delta={delta} />}

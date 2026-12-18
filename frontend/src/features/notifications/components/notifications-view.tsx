@@ -88,7 +88,7 @@ export function NotificationsView() {
         </TabsList>
       </Tabs>
       {q.isPending ? (
-        <Card className="space-y-3 p-6" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</Card>
+        <Card padding="lg" className="space-y-3" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</Card>
       ) : q.isError ? (
         <Card><ErrorState description={userMessage(q.error)} onRetry={() => void q.refetch()} /></Card>
       ) : list.length === 0 ? (

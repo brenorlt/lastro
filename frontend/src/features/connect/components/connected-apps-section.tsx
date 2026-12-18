@@ -16,7 +16,7 @@ export function ConnectedAppsSection() {
       description="Apps que você autorizou a acessar sua conta. Você pode desligar qualquer um a qualquer momento."
     >
       <div className="space-y-4">
-        <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+        <Card padding="lg" className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <span className="bg-brass-soft text-brass flex size-10 shrink-0 items-center justify-center rounded-md">
             <MessagesSquare className="size-5" aria-hidden />
           </span>

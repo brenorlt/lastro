@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Coins, Landmark, Percent, PiggyBank, Scale, TrendingDown, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { BarChart, LineChart } from "@/components/charts/charts";
 import { ChartCard } from "@/components/charts/chart-card";
 import { Amount } from "@/components/finance/amount";
+import { StatTile } from "@/components/finance/stat-tile";
 import { EntityIcon } from "@/components/ui/entity-icon";
 import { Badge, Card, Skeleton } from "@/components/ui/primitives";
 import { Progress } from "@/components/ui/progress";
@@ -42,15 +43,6 @@ function Failed({ error, retry }: { error: unknown; retry: () => void }) {
   return <Card><ErrorState description={userMessage(error)} onRetry={retry} /></Card>;
 }
 
-function Stat({ label, value, tone }: { label: string; value: React.ReactNode; tone?: string }) {
-  return (
-    <Card className="p-4">
-      <dt className="text-xs text-ink-3">{label}</dt>
-      <dd className={cn("num mt-1 text-lg font-semibold text-ink", tone)}>{value}</dd>
-    </Card>
-  );
-}
-
 function Empty() {
   return <Card><EmptyState compact icon={BarChart3} title="Sem dados neste período" description="Ajuste o período ou os filtros. Relatórios usam seus lançamentos, contas e investimentos registrados." /></Card>;
 }
@@ -67,12 +59,12 @@ export function CashFlowSection({ filters }: { filters: ReportFilters }) {
 
   return (
     <div className="space-y-4">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Receitas" value={formatCurrency(totals.income)} tone="text-positive" />
-        <Stat label="Despesas" value={formatCurrency(totals.expense)} />
-        <Stat label="Resultado" value={formatCurrency(totals.net)} tone={toNumber(totals.net) < 0 ? "text-negative" : undefined} />
-        <Stat label="Taxa de poupança" value={totals.savingsRate === null ? "—" : formatPercent(totals.savingsRate)} />
-      </dl>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile size="sm" label="Receitas" icon={TrendingUp} value={totals.income} tone="positive" explainer="Tudo o que entrou no período, somando todas as contas." />
+        <StatTile size="sm" label="Despesas" icon={TrendingDown} value={totals.expense} explainer="Tudo o que saiu no período. Compras no cartão contam na data da compra." />
+        <StatTile size="sm" label="Resultado" icon={Scale} value={totals.net} tone={toNumber(totals.net) < 0 ? "negative" : undefined} explainer="Receitas menos despesas no período." />
+        <StatTile size="sm" label="Taxa de poupança" icon={PiggyBank} display={totals.savingsRate === null ? "—" : formatPercent(totals.savingsRate)} explainer="Quanto das receitas sobrou: (receitas − despesas) ÷ receitas." />
+      </div>
       <ChartCard
         title="Fluxo de caixa"
         takeaway={`Média de ${formatCurrency(totals.averageMonthlyIncome)} de receitas e ${formatCurrency(totals.averageMonthlyExpense)} de despesas por mês.`}
@@ -235,12 +227,12 @@ export function InvestmentsSection() {
   if (d.positions.length === 0) return <Empty />;
   return (
     <div className="space-y-4">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Valor atual" value={formatCurrency(d.totals.totalCurrent)} />
-        <Stat label="Aplicado" value={formatCurrency(d.totals.totalInvested)} />
-        <Stat label="Rentabilidade" value={formatCurrency(d.totals.profit)} tone={toNumber(d.totals.profit) < 0 ? "text-negative" : "text-positive"} />
-        <Stat label="Rentabilidade %" value={d.totals.profitPercent === null ? "—" : formatPercent(d.totals.profitPercent, { signed: true })} />
-      </dl>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile size="sm" label="Valor atual" icon={Landmark} value={d.totals.totalCurrent} explainer="Quanto a carteira vale hoje, pelos preços registrados." />
+        <StatTile size="sm" label="Aplicado" icon={Coins} value={d.totals.totalInvested} explainer="Custo de compra dos ativos que você ainda tem." />
+        <StatTile size="sm" label="Rentabilidade" icon={TrendingUp} value={d.totals.profit} tone={toNumber(d.totals.profit) < 0 ? "negative" : "positive"} explainer="Valor atual menos o aplicado." />
+        <StatTile size="sm" label="Rentabilidade %" icon={Percent} display={d.totals.profitPercent === null ? "—" : formatPercent(d.totals.profitPercent, { signed: true })} tone={d.totals.profitPercent !== null && d.totals.profitPercent < 0 ? "negative" : undefined} explainer="Rentabilidade dividida pelo valor aplicado." />
+      </div>
       {d.contributionsByMonth.some((c) => toNumber(c.amount) !== 0) && (
         <ChartCard title="Aportes por mês" takeaway="Compras menos resgates em cada mês.">
           <BarChart data={d.contributionsByMonth.map((c) => ({ m: shortMonth(c.month), aportes: toNumber(c.amount) }))} xKey="m" series={[{ key: "aportes", label: "Aportes", color: "var(--series-1)" }]} ariaLabel="Aportes líquidos por mês" height={200} />

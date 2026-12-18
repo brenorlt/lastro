@@ -145,7 +145,7 @@ export function NetWorthView() {
           <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
             <NetWorthHero netWorth={d.netWorth} assets={d.assets.total} liabilities={d.liabilities.total} change={d.change12m?.percent ?? undefined} hidden={hidden} />
             {d.debtRatio !== null && (
-              <Card className="p-5">
+              <Card padding="md">
                 <p className="text-xs text-ink-3">Endividamento</p>
                 <p className="num mt-1 text-2xl font-semibold text-ink">{formatPercent(d.debtRatio)}</p>
                 <p className="mt-1 text-xs text-ink-2">dos seus ativos estão comprometidos com dívidas. Quanto menor, mais sólido o patrimônio.</p>

@@ -53,7 +53,7 @@ export function BillingView({ returnedFromCheckout = false }: { returnedFromChec
 
   if (status.isPending) {
     return (
-      <Card className="space-y-4 p-6" aria-busy="true">
+      <Card padding="lg" className="space-y-4" aria-busy="true">
         <Skeleton className="h-6 w-64" />
         <Skeleton className="h-24 w-full" />
       </Card>
