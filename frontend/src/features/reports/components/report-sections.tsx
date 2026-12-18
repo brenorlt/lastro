@@ -33,6 +33,7 @@ import {
   useTransactionsReport,
 } from "../api";
 import { monthsBetween } from "../period";
+import { periodDelta } from "../period-delta";
 import { BarChart3 } from "lucide-react";
 
 function Loading() {
@@ -53,15 +54,15 @@ export function CashFlowSection({ filters }: { filters: ReportFilters }) {
   const q = useCashFlowReport(filters, granularity, true);
   if (q.isPending) return <Loading />;
   if (q.isError || !q.data) return <Failed error={q.error} retry={() => void q.refetch()} />;
-  const { rows, totals } = q.data;
+  const { rows, totals, previous } = q.data;
   if (rows.every((r) => toNumber(r.income) === 0 && toNumber(r.expense) === 0)) return <Empty />;
   const chart = rows.map((r) => ({ label: r.label, receitas: toNumber(r.income), despesas: toNumber(r.expense) }));
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile size="sm" label="Receitas" icon={TrendingUp} value={totals.income} tone="positive" explainer="Tudo o que entrou no período, somando todas as contas." />
-        <StatTile size="sm" label="Despesas" icon={TrendingDown} value={totals.expense} explainer="Tudo o que saiu no período. Compras no cartão contam na data da compra." />
+        <StatTile size="sm" label="Receitas" icon={TrendingUp} value={totals.income} tone="positive" delta={periodDelta(totals.income, previous?.income, previous?.months ?? null, "up")} explainer="Tudo o que entrou no período, somando todas as contas." />
+        <StatTile size="sm" label="Despesas" icon={TrendingDown} value={totals.expense} delta={periodDelta(totals.expense, previous?.expense, previous?.months ?? null, "down")} explainer="Tudo o que saiu no período. Compras no cartão contam na data da compra." />
         <StatTile size="sm" label="Resultado" icon={Scale} value={totals.net} tone={toNumber(totals.net) < 0 ? "negative" : undefined} explainer="Receitas menos despesas no período." />
         <StatTile size="sm" label="Taxa de poupança" icon={PiggyBank} display={totals.savingsRate === null ? "—" : formatPercent(totals.savingsRate)} explainer="Quanto das receitas sobrou: (receitas − despesas) ÷ receitas." />
       </div>

@@ -45,6 +45,27 @@ export function previousWindow(from: DateOnly, to: DateOnly) {
   return { from: addDays(prevTo, -(length - 1)), to: prevTo };
 }
 
+/**
+ * Período de comparação do fluxo de caixa. Meses inteiros comparam com os mesmos N meses
+ * logo antes (dezembro → novembro; jul–dez → jan–jun); outros intervalos usam a janela
+ * de mesmo tamanho imediatamente anterior. `months` é N, ou null quando não são meses inteiros.
+ */
+export function comparisonWindow(from: DateOnly, to: DateOnly) {
+  const first = yearMonthOf(from);
+  const last = yearMonthOf(to);
+  if (from === monthStart(first) && to === monthEnd(last)) {
+    const [y1, m1] = first.split('-').map(Number);
+    const [y2, m2] = last.split('-').map(Number);
+    const months = y2 * 12 + m2 - (y1 * 12 + m1) + 1;
+    return {
+      from: monthStart(addMonthsYm(first, -months)),
+      to: monthEnd(addMonthsYm(last, -months)),
+      months,
+    };
+  }
+  return { ...previousWindow(from, to), months: null };
+}
+
 /** Dia só é permitido até 92 dias; acima disso cai para mês. */
 export function effectiveGranularity(
   requested: Granularity,

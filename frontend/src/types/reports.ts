@@ -7,6 +7,8 @@ export type ReportKind = "cash-flow" | "categories" | "transactions" | "net-wort
 export interface CashFlowReport {
   rows: { period: string; label: string; income: string; expense: string; net: string; cumulative: string }[];
   totals: { income: string; expense: string; net: string; averageMonthlyIncome: string; averageMonthlyExpense: string; savingsRate: number | null };
+  /** Totais do período de comparação, com os mesmos filtros. `months`: N meses inteiros, ou null. */
+  previous?: { from: string; to: string; months: number | null; income: string; expense: string };
 }
 
 export interface CategoryRow {

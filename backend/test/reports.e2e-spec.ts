@@ -157,6 +157,24 @@ describe('Relatórios e exportação (e2e)', () => {
       savingsRate: 84,
     });
 
+    // Março sozinho compara com fevereiro inteiro, com os mesmos filtros.
+    const march = data<{ previous: Record<string, unknown> }>(
+      await client.get('/api/reports/cash-flow?from=2026-03-01&to=2026-03-31').expect(200),
+    );
+    expect(march.previous).toEqual({
+      from: '2026-02-01',
+      to: '2026-02-28',
+      months: 1,
+      income: '0.00',
+      expense: '100.00',
+    });
+    const marchFood = data<{ previous: Record<string, unknown> }>(
+      await client
+        .get(`/api/reports/cash-flow?from=2026-03-01&to=2026-03-31&categoryId=${food}`)
+        .expect(200),
+    );
+    expect(marchFood.previous).toMatchObject({ income: '0.00', expense: '100.00' });
+
     for (const filter of [
       `accountId=${a}`,
       `creditCardId=${card}`,

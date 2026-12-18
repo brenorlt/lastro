@@ -23,6 +23,7 @@ import { TransactionsService } from '../transactions/transactions.service.js';
 import { buildCsv } from './csv.js';
 import { renderPdf } from './pdf.js';
 import {
+  comparisonWindow,
   effectiveGranularity,
   enumeratePeriods,
   monthsSpanned,
@@ -104,6 +105,17 @@ export class ReportsService {
       };
     });
     const months = monthsSpanned(from, to);
+
+    // Mesmos filtros no período anterior, só para os totais: base da variação nos relatórios.
+    const prev = comparisonWindow(from, to);
+    const prevSums = await this.prisma.transaction.groupBy({
+      by: ['type'],
+      where: await this.where(userId, query, prev.from, prev.to),
+      _sum: { amount: true },
+    });
+    const prevSum = (type: 'INCOME' | 'EXPENSE') =>
+      decimalFrom(prevSums.find((g) => g.type === type)?._sum.amount ?? null);
+
     return {
       from,
       to,
@@ -118,6 +130,13 @@ export class ReportsService {
         savingsRate: income.greaterThan(0)
           ? pct1(income.minus(expense).div(income).times(100))
           : null,
+      },
+      previous: {
+        from: prev.from,
+        to: prev.to,
+        months: prev.months,
+        income: toMoneyString(prevSum('INCOME')),
+        expense: toMoneyString(prevSum('EXPENSE')),
       },
     };
   }
