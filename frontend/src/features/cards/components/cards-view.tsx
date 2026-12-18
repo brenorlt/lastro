@@ -1,9 +1,10 @@
 "use client";
 
-import { CreditCard as CardIcon, Plus } from "lucide-react";
+import { CalendarClock, CreditCard as CardIcon, Gauge, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Amount } from "@/components/finance/amount";
+import { StatTile } from "@/components/finance/stat-tile";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardAction, Skeleton } from "@/components/ui/primitives";
@@ -72,19 +73,21 @@ export function CardsView() {
       />
 
       {meta && cards.length > 0 && status === "ACTIVE" && (
-        <dl className="mb-8 grid gap-3 sm:grid-cols-3">
-          <Card padding="sm"><dt className="text-xs text-ink-3">Limite total</dt><dd><Amount value={meta.totalLimit} hidden={hidden} className="mt-1 block text-lg font-semibold" /></dd></Card>
-          <Card padding="sm"><dt className="text-xs text-ink-3">Limite usado</dt><dd><Amount value={meta.totalUsed} hidden={hidden} className="mt-1 block text-lg font-semibold" /></dd><dd className="text-2xs text-ink-3">inclui parcelas futuras</dd></Card>
-          <Card padding="sm">
-            <dt className="text-xs text-ink-3">Próximo vencimento</dt>
-            {meta.nextDue ? (
-              <>
-                <dd><Amount value={meta.nextDue.remaining} hidden={hidden} className="mt-1 block text-lg font-semibold" /></dd>
-                <dd className="text-2xs text-ink-3">em {formatDate(`${meta.nextDue.dueDate}T12:00:00`, "medium")}</dd>
-              </>
-            ) : <dd className="mt-1 text-sm text-ink-2">Nada a pagar</dd>}
-          </Card>
-        </dl>
+        <div className="mb-8 grid gap-3 sm:grid-cols-3">
+          <StatTile size="sm" label="Limite total" icon={CardIcon} value={meta.totalLimit} />
+          <StatTile size="sm" label="Limite usado" icon={Gauge} value={meta.totalUsed} footer={<p className="text-2xs text-ink-3">inclui parcelas futuras</p>} />
+          {meta.nextDue ? (
+            <StatTile
+              size="sm"
+              label="Próximo vencimento"
+              icon={CalendarClock}
+              value={meta.nextDue.remaining}
+              footer={<p className="text-2xs text-ink-3">em {formatDate(`${meta.nextDue.dueDate}T12:00:00`, "medium")}</p>}
+            />
+          ) : (
+            <StatTile size="sm" label="Próximo vencimento" icon={CalendarClock} display="Nada a pagar" />
+          )}
+        </div>
       )}
 
       <Tabs value={status} onValueChange={(v) => setStatus(v as CardStatus)} className="mb-5">

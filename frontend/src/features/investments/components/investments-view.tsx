@@ -1,11 +1,12 @@
 "use client";
 
-import { Landmark, MoreHorizontal, Pencil, Plus, Trash2, TrendingUp } from "lucide-react";
+import { Coins, HandCoins, Landmark, MoreHorizontal, Pencil, Plus, Trash2, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { DonutChart, LineChart } from "@/components/charts/charts";
 import { ChartCard } from "@/components/charts/chart-card";
 import { Amount } from "@/components/finance/amount";
+import { StatTile } from "@/components/finance/stat-tile";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button, IconButton } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -72,12 +73,26 @@ export function InvestmentsView() {
         </Card>
       ) : (
         <div className="space-y-4">
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Card padding="sm"><dt className="text-xs text-ink-3">Patrimônio investido</dt><dd><Amount value={toNumber(meta.totalCurrent) + unallocated} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
-            <Card padding="sm"><dt className="text-xs text-ink-3">Valor aplicado</dt><dd><Amount value={meta.totalInvested} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
-            <Card padding="sm"><dt className="text-xs text-ink-3">Rentabilidade</dt><dd className="mt-1"><Profit value={meta.profit} percent={meta.profitPercent} hidden={hidden} /></dd></Card>
-            <Card padding="sm"><dt className="text-xs text-ink-3">Proventos líquidos</dt><dd><Amount value={meta.totalIncome} hidden={hidden} className="mt-1 block text-xl font-semibold tracking-tight" /></dd></Card>
-          </dl>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatTile
+              size="sm"
+              label="Patrimônio investido"
+              icon={Landmark}
+              value={toNumber(meta.totalCurrent) + unallocated}
+              footer={unallocated > 0 ? <p className="text-2xs text-ink-3">inclui <Amount value={unallocated} hidden={hidden} /> ainda não detalhado por ativo</p> : undefined}
+            />
+            <StatTile size="sm" label="Valor aplicado" icon={Coins} value={meta.totalInvested} explainer="Custo de compra dos ativos que você ainda tem." />
+            <StatTile
+              size="sm"
+              label="Rentabilidade"
+              icon={TrendingUp}
+              value={meta.profit}
+              tone={toNumber(meta.profit) < 0 ? "negative" : "positive"}
+              explainer="Valor atual menos o aplicado."
+              footer={meta.profitPercent !== null ? <p className="num text-2xs text-ink-3">{formatPercent(meta.profitPercent, { signed: true })} sobre o aplicado</p> : undefined}
+            />
+            <StatTile size="sm" label="Proventos líquidos" icon={HandCoins} value={meta.totalIncome} />
+          </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
             <ChartCard

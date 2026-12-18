@@ -1,11 +1,12 @@
 "use client";
 
-import { Flag, Info, RotateCcw } from "lucide-react";
+import { Flag, Info, Landmark, PiggyBank, RotateCcw, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LineChart } from "@/components/charts/charts";
 import { ChartCard } from "@/components/charts/chart-card";
 import { EstimateBadge, EstimateDisclaimer } from "@/components/finance/estimate-note";
+import { StatTile } from "@/components/finance/stat-tile";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/field";
@@ -127,19 +128,16 @@ export function PlanningView() {
         </div>
       )}
 
-      <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          ["Patrimônio hoje", b.netWorth],
-          ["Renda média", b.averageMonthlyIncome],
-          ["Gasto médio", b.averageMonthlyExpense],
-          ["Sobra média", b.averageMonthlySurplus],
-        ].map(([label, v]) => (
-          <Card padding="sm" key={label}>
-            <dt className="text-xs text-ink-3">{label}</dt>
-            <dd className={cn("num mt-1 text-lg font-semibold", toNumber(v!) < 0 ? "text-negative" : "text-ink")}>{formatCurrency(v!)}</dd>
-          </Card>
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {([
+          ["Patrimônio hoje", b.netWorth, Landmark],
+          ["Renda média", b.averageMonthlyIncome, TrendingUp],
+          ["Gasto médio", b.averageMonthlyExpense, TrendingDown],
+          ["Sobra média", b.averageMonthlySurplus, PiggyBank],
+        ] as const).map(([label, v, icon]) => (
+          <StatTile size="sm" key={label} label={label} icon={icon} value={v} tone={toNumber(v) < 0 ? "negative" : undefined} />
         ))}
-      </dl>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr] lg:items-start">
         <Assumptionsform a={a} set={set} surplus={toNumber(b.averageMonthlySurplus)} />

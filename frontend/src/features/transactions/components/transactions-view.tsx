@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeftRight, FileUp, Plus, ReceiptText, SearchX } from "lucide-react";
+import { ArrowLeftRight, FileUp, Plus, ReceiptText, Scale, SearchX, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Amount } from "@/components/finance/amount";
+import { StatTile } from "@/components/finance/stat-tile";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -27,31 +28,22 @@ import { TransactionRow } from "./transaction-row";
 
 function Totals({ totals, hidden }: { totals: TransactionTotals; hidden: boolean }) {
   const net = toNumber(totals.net);
-  const items = [
-    { label: "Receitas", value: totals.income, pending: totals.pendingIncome, tone: "text-positive" },
-    { label: "Despesas", value: totals.expense, pending: totals.pendingExpense, tone: "text-ink" },
-  ];
+  const pending = (v: string) =>
+    toNumber(v) > 0 ? <p className="text-2xs text-ink-3">inclui <Amount value={v} hidden={hidden} /> pendente</p> : undefined;
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {items.map((i) => (
-        <Card padding="sm" key={i.label}>
-          <dt className="text-xs text-ink-3">{i.label}</dt>
-          <dd><Amount value={i.value} hidden={hidden} className={cn("mt-1 block text-lg font-semibold", i.tone)} /></dd>
-          {toNumber(i.pending) > 0 && (
-            <dd className="mt-0.5 text-2xs text-ink-3">
-              inclui <Amount value={i.pending} hidden={hidden} /> pendente
-            </dd>
-          )}
-        </Card>
-      ))}
-      <Card padding="sm" className="col-span-2 sm:col-span-1">
-        <dt className="text-xs text-ink-3">Resultado do período</dt>
-        <dd>
-          <Amount value={totals.net} hidden={hidden} className={cn("mt-1 block text-lg font-semibold", net < 0 ? "text-negative" : "text-ink")} />
-        </dd>
-        <dd className="mt-0.5 text-2xs text-ink-3">{net >= 0 ? "Você ganhou mais do que gastou" : "Você gastou mais do que ganhou"}</dd>
-      </Card>
-    </dl>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <StatTile size="sm" label="Receitas" icon={TrendingUp} value={totals.income} tone="positive" footer={pending(totals.pendingIncome)} />
+      <StatTile size="sm" label="Despesas" icon={TrendingDown} value={totals.expense} footer={pending(totals.pendingExpense)} />
+      <StatTile
+        size="sm"
+        label="Resultado do período"
+        icon={Scale}
+        value={totals.net}
+        tone={net < 0 ? "negative" : undefined}
+        className="col-span-2 sm:col-span-1"
+        footer={<p className="text-2xs text-ink-3">{net >= 0 ? "Você ganhou mais do que gastou" : "Você gastou mais do que ganhou"}</p>}
+      />
+    </div>
   );
 }
 
@@ -140,7 +132,7 @@ export function TransactionsView() {
 
       {meta ? <Totals totals={meta.totals} hidden={hidden} /> : list.isPending && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-hidden>
-          {[0, 1, 2].map((i) => <Card padding="sm" key={i} className={cn("space-y-2", i === 2 && "col-span-2 sm:col-span-1")}><Skeleton className="h-3 w-16" /><Skeleton className="h-6 w-28" /></Card>)}
+          {[0, 1, 2].map((i) => <StatTile.Skeleton size="sm" footer="text" key={i} className={cn(i === 2 && "col-span-2 sm:col-span-1")} />)}
         </div>
       )}
 
