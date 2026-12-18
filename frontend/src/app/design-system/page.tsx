@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { CardsSection } from "@/features/design-system/sections/cards";
 import { ComponentsSection } from "@/features/design-system/sections/components";
 import { DashboardPreviewSection } from "@/features/design-system/sections/dashboard-preview";
 import { FoundationsSection } from "@/features/design-system/sections/foundations";
@@ -19,6 +20,7 @@ const TOC = [
   ["dados", "Dados"],
   ["navegacao", "Navegação"],
   ["estados", "Estados"],
+  ["cards", "Cards"],
   ["painel", "Prévia do Painel"],
   ["landing", "Landing"],
 ] as const;
@@ -51,6 +53,7 @@ export default function DesignSystemPage() {
         </header>
         <FoundationsSection />
         <ComponentsSection />
+        <CardsSection />
         <DashboardPreviewSection />
         <LandingSection />
       </main>
