@@ -1,7 +1,6 @@
 import { Check, FileUp, Tag } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { FeatureIndex } from "./feature-index";
 import { SectionHeading } from "./section-heading";
 
 /* Mini-prévias em HTML/SVG puro: cada bloco mostra a tela real resumida, sem JS. */
@@ -281,8 +280,6 @@ export function FeaturesBento() {
             </li>
           ))}
         </ul>
-
-        <FeatureIndex />
 
         <ul
           aria-label="E mais"

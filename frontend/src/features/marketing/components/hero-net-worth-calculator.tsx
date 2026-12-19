@@ -33,11 +33,15 @@ export function HeroNetWorthCalculator() {
     }
   };
 
+  // #patrimonio-liquido: âncora antiga de quem busca como calcular o patrimônio líquido.
   return (
-    <div className="bg-surface ring-line rounded-2xl p-5 text-left shadow-sm ring-1 sm:p-7">
-      <h2 className="text-ink text-base font-medium">Faça a conta com os seus números</h2>
+    <div
+      id="patrimonio-liquido"
+      className="bg-surface ring-line scroll-mt-24 rounded-2xl p-5 text-left shadow-sm ring-1 sm:p-7"
+    >
+      <h2 className="text-ink text-base font-medium">Calcule seu patrimônio líquido</h2>
       <p className="text-ink-2 mt-1 text-sm">
-        {edited ? "Nada do que você digita sai do seu navegador" : "Valores de exemplo. Troque pelos seus"}
+        {edited ? "Nada do que você digita sai do seu navegador" : "Valores de exemplo. Troque pelos seus números"}
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-3">

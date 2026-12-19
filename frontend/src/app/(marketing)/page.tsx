@@ -10,8 +10,6 @@ import { HowItWorksSection } from "@/features/marketing/components/how-it-works-
 import { PricingSection } from "@/features/marketing/components/pricing-section";
 import { ProblemSection } from "@/features/marketing/components/problem-section";
 import { JsonLd } from "@/features/marketing/components/json-ld";
-import { NetWorthEquationSection } from "@/features/marketing/components/net-worth-equation-section";
-import { ProfilesSection } from "@/features/marketing/components/profiles-section";
 import { SecuritySection } from "@/features/marketing/components/security-section";
 import { TestimonialsSection } from "@/features/marketing/components/testimonials-section";
 import { TRIAL_DAYS } from "@/features/marketing/data";
@@ -30,11 +28,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * Ordem pensada para conversão: promessa + prova (hero com seletor de produto e faixa de fatos) →
- * compatibilidade (bancos) → dor → perfis → a conta do patrimônio → produto (bento + índice de recursos) →
+ * Ordem pensada para conversão: promessa + prova (hero com a calculadora de patrimônio, o seletor de produto
+ * e a faixa de fatos) → compatibilidade (bancos) → dor → produto (bento) →
  * IA (painel inverso) → passos → comparação → depoimentos (só se houver reais) → objeção de segurança →
  * preço → dúvidas → último empurrão.
- * Tudo é Server Component; o JS da página é o header, o seletor de produto do hero, analytics e consentimento.
+ * Tudo é Server Component; o JS da página é o header, a calculadora e o seletor de produto do hero, analytics e consentimento.
  */
 export default function HomePage() {
   return (
@@ -44,8 +42,6 @@ export default function HomePage() {
       <HeroSection />
       <BankStrip />
       <ProblemSection />
-      <ProfilesSection />
-      <NetWorthEquationSection />
       <FeaturesBento />
       <AiConnectorSection />
       <HowItWorksSection />

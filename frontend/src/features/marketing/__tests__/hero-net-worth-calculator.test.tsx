@@ -31,7 +31,7 @@ describe("HeroNetWorthCalculator", () => {
 
   it("começa com valores de exemplo avisados como exemplo", () => {
     render(<HeroNetWorthCalculator />);
-    expect(screen.getByText("Valores de exemplo. Troque pelos seus")).toBeInTheDocument();
+    expect(screen.getByText("Valores de exemplo. Troque pelos seus números")).toBeInTheDocument();
     expect(netWorthText()).toMatch(/R\$\s43\.550,00/);
   });
 

@@ -4,7 +4,6 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { FactsStrip } from "@/features/marketing/components/facts-strip";
-import { FeatureIndex } from "@/features/marketing/components/feature-index";
 import { HeroProductTabs } from "@/features/marketing/components/hero-product-tabs";
 import { DsExample, DsSection } from "../section";
 
@@ -147,23 +146,6 @@ export function LandingSection() {
 
         <DsExample label="Faixa de fatos — 4 colunas no desktop, 2×2 no celular, ícones em tinta">
           <FactsStrip />
-        </DsExample>
-
-        <DsExample label="Cartão por perfil — ícone em accent-soft, texto em tinta">
-          <div className="bg-surface ring-line flex max-w-sm gap-4 rounded-2xl p-5 ring-1">
-            <span className="bg-accent-soft text-ink flex size-10 shrink-0 items-center justify-center rounded-xl">
-              <FileSpreadsheet className="size-5" strokeWidth={1.75} aria-hidden />
-            </span>
-            <div>
-              <p className="text-ink font-semibold">Vim da planilha</p>
-              <p className="text-ink-2 mt-1 text-sm">Importe o extrato e deixe as fórmulas com o Lastro.</p>
-              <p className="text-ink-3 mt-3 text-xs">Importação de extrato</p>
-            </div>
-          </div>
-        </DsExample>
-
-        <DsExample label="Grade de recursos — link para âncora com seta; sem âncora, card sem cara de link">
-          <FeatureIndex />
         </DsExample>
 
         <DsExample label="Navbar flutuante em pílula — máx. 1152px, blur, cinco links, CTA lima, alvos de 40px">
