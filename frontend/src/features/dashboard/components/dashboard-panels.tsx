@@ -210,7 +210,7 @@ export function GettingStarted({ state, onDismiss }: { state: SetupState; onDism
     <Card className="mb-8 overflow-hidden">
       <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
         <div>
-          <p className="text-2xs font-medium uppercase tracking-[0.12em] text-brass">Primeiros passos · {done} de {total}</p>
+          <p className="text-xs font-medium text-brass">Primeiros passos · {done} de {total}</p>
           <h2 className="mt-1 text-lg font-semibold tracking-tight text-ink">
             {done === 0 ? "Vamos montar sua visão financeira" : "Falta pouco para seu painel ficar completo"}
           </h2>

@@ -141,21 +141,21 @@ export function ProductMockup() {
           title="Orçamento de Lazer em 82%"
           detail="Faltam R$ 180 até o limite do mês."
           tone="bg-warning-soft text-warning"
-          className="float-slow bottom-40 -left-10 lg:-left-36"
+          className="bottom-40 -left-10 lg:-left-36"
         />
         <FloatingNote
           icon={Target}
           title="Meta “Viagem” no ritmo"
           detail="R$ 640/mês leva você lá em dez/2027."
           tone="bg-positive-soft text-positive"
-          className="float-slower -right-10 -bottom-6 lg:-right-36"
+          className="-right-10 -bottom-6 lg:-right-36"
         />
         <FloatingNote
           icon={CreditCard}
           title="Fatura fecha em 3 dias"
           detail="R$ 2.318,40 · 4 parcelas em aberto."
           tone="bg-accent-soft text-accent"
-          className="float-slow -top-8 -right-6 lg:-right-14"
+          className="-top-8 -right-6 lg:-right-14"
         />
 
         <Card

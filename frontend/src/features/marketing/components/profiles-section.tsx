@@ -65,7 +65,7 @@ export function ProfilesSection() {
           eyebrow="Para quem é"
           title={
             <>
-              Seja qual for o seu ponto de partida, <span className="text-ink-2 italic">tem um caminho.</span>
+              Seja qual for o seu ponto de partida, <span className="text-ink-2">tem um caminho</span>
             </>
           }
         />

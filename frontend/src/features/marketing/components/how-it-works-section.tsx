@@ -35,7 +35,7 @@ export function HowItWorksSection() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="Como funciona"
-          title="Da bagunça à clareza em três passos."
+          title="Da bagunça à clareza em três passos"
           description="Sem conectar o banco e sem aprender uma ferramenta complicada."
         />
 
@@ -50,7 +50,7 @@ export function HowItWorksSection() {
                 <span className="bg-accent-soft text-accent ring-canvas relative flex size-12 items-center justify-center rounded-xl ring-4">
                   <step.icon className="size-5" strokeWidth={1.75} aria-hidden />
                 </span>
-                <span className="text-ink-3 text-2xs font-medium tracking-[0.12em] uppercase">
+                <span className="text-ink-3 text-xs font-medium">
                   Passo {index + 1} · {step.when}
                 </span>
               </div>

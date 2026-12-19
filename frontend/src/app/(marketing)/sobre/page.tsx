@@ -73,9 +73,9 @@ export default function AboutPage() {
     <>
       <section className="mx-auto max-w-5xl px-5 pt-16 pb-12 sm:px-8 sm:pt-24">
         <div className="max-w-3xl">
-          <p className="text-ink-3 text-xs font-medium tracking-[0.16em] uppercase">Sobre</p>
+          <p className="text-ink-3 text-sm font-medium">Sobre</p>
           <h1 className="font-display text-ink mt-3 text-4xl leading-[1.05] tracking-[-0.02em] sm:text-6xl">
-            Feito para quem quer saber quanto <span className="text-ink-2 italic">realmente tem</span>.
+            Feito para quem quer saber quanto <span className="text-ink-2">realmente tem</span>
           </h1>
           <div className="text-ink-2 mt-6 space-y-4 text-base leading-relaxed sm:text-lg">
             <p>
@@ -137,7 +137,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="principios" className="border-line border-t py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
-          <p className="text-ink-3 text-xs font-medium tracking-[0.16em] uppercase">O que guia o produto</p>
+          <p className="text-ink-3 text-sm font-medium">O que guia o produto</p>
           <h2
             id="principios"
             className="font-display text-ink mt-3 text-3xl leading-[1.1] tracking-[-0.02em] sm:text-[2.75rem]"
@@ -191,7 +191,7 @@ export default function AboutPage() {
           <Link
             href="/cadastro"
             data-cta="sobre"
-            className={cn(buttonVariants({ size: "lg" }), "cta-sheen h-14 w-full px-8 text-base md:w-auto")}
+            className={cn(buttonVariants({ size: "lg" }), "h-14 w-full px-8 text-base md:w-auto")}
           >
             {SIGNUP_CTA} <ArrowRight aria-hidden />
           </Link>

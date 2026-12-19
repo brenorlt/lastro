@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Check, PiggyBank, Receipt, Shield, Sparkles, Target, TrendingDown, TrendingUp, TriangleAlert } from "lucide-react";
+import { ArrowLeftRight, ChartColumn, Check, Lightbulb, PiggyBank, Receipt, Shield, Target, TrendingDown, TrendingUp, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { BarChart, DonutChart, LineChart } from "@/components/charts/charts";
 import { ChartCard } from "@/components/charts/chart-card";
@@ -10,6 +10,7 @@ import { Button, IconButton } from "@/components/ui/button";
 import { EntityIcon } from "@/components/ui/entity-icon";
 import { Badge, Card, CardBody, CardHeader } from "@/components/ui/primitives";
 import { Progress } from "@/components/ui/progress";
+import { EmptyState } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { cn } from "@/lib/cn";
 import { dayLabel, isFuture } from "@/lib/dates";
@@ -22,7 +23,7 @@ import type { Transaction } from "@/types/finance";
 import { useToggleCleared } from "@/features/transactions/api";
 import { shortMonth, tickerHeadline } from "../api";
 
-const INSIGHT_ICONS: Record<string, typeof Sparkles> = {
+const INSIGHT_ICONS: Record<string, typeof Lightbulb> = {
   SAVINGS_RATE: PiggyBank,
   EMERGENCY_COVERAGE: Shield,
   TOP_CATEGORY: Receipt,
@@ -34,7 +35,7 @@ export function insightIcon(insight: DashboardInsight) {
   if (insight.key === "SPENDING_CHANGE" || insight.key === "INCOME_CHANGE") {
     return (insight.value ?? 0) > 0 ? TrendingUp : TrendingDown;
   }
-  return INSIGHT_ICONS[insight.key] ?? Sparkles;
+  return INSIGHT_ICONS[insight.key] ?? Lightbulb;
 }
 
 /** Frases vindas da API; números destacados em negrito para leitura rápida. */
@@ -147,11 +148,24 @@ export function CashflowChart({ data }: { data: Dashboard }) {
   const rows = data.series.cashflow.map((r) => ({ month: shortMonth(r.month), receitas: toNumber(r.income), despesas: toNumber(r.expense) }));
   const positive = rows.filter((r) => r.receitas > 0 || r.despesas > 0);
   const surplusMonths = positive.filter((r) => r.receitas >= r.despesas).length;
+  // Sem movimento, um eixo de R$ 0 a R$ 4 não diz nada: mostra o que vai aparecer aqui.
+  if (positive.length === 0) {
+    return (
+      <ChartCard className="lg:col-span-2" title="Receitas x despesas">
+        <EmptyState
+          compact
+          icon={ChartColumn}
+          title="Ainda sem meses para comparar"
+          description="Quando você registrar ou importar lançamentos, este gráfico mostra quanto entrou e saiu em cada um dos últimos 6 meses."
+        />
+      </ChartCard>
+    );
+  }
   return (
     <ChartCard
       className="lg:col-span-2"
       title="Receitas x despesas"
-      takeaway={positive.length === 0 ? "Sem movimentações nos últimos meses." : `Em ${surplusMonths} de ${positive.length} meses você gastou menos do que ganhou.`}
+      takeaway={`Em ${surplusMonths} de ${positive.length} meses você gastou menos do que ganhou.`}
       legend={[
         { label: "Receitas", color: "var(--positive)" },
         { label: "Despesas", color: "var(--ink-3)" },

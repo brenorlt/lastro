@@ -18,7 +18,7 @@ export function LegalPage({
 }) {
   return (
     <article className="mx-auto max-w-2xl px-5 py-16 sm:px-8 sm:py-24">
-      <p className="text-ink-3 text-xs font-medium tracking-[0.14em] uppercase">Legal</p>
+      <p className="text-ink-3 text-sm font-medium">Legal</p>
       <h1 className="font-display text-ink mt-3 text-4xl tracking-[-0.02em]">{title}</h1>
       <p className="text-ink-3 mt-2 text-sm">Última atualização: {updated}</p>
       <p className="text-ink-3 mt-1 text-sm">Lastro, CNPJ {CNPJ}</p>

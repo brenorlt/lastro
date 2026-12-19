@@ -53,7 +53,7 @@ export function NetWorthEquationSection() {
           eyebrow="Como calcular o patrimônio líquido"
           title={
             <>
-              Uma conta simples. <span className="text-ink-2 italic">Que quase ninguém faz.</span>
+              Uma conta simples. <span className="text-ink-2">Que quase ninguém faz</span>
             </>
           }
           description="Some o que você tem, desconte o que você deve. O Lastro faz essa conta sozinho, com os números que você cadastra."
@@ -73,7 +73,7 @@ export function NetWorthEquationSection() {
                 >
                   <p
                     className={cn(
-                      "text-2xs font-medium tracking-[0.14em] uppercase",
+                      "text-xs font-medium",
                       result ? "text-ink-2-on-inverse" : "text-ink-3",
                     )}
                   >

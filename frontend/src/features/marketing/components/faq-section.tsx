@@ -16,7 +16,7 @@ export function FaqSection() {
           align="left"
           className="lg:sticky lg:top-24 lg:self-start"
           eyebrow="Perguntas frequentes"
-          title="Antes de começar, a gente responde."
+          title="Antes de começar, a gente responde"
           description={
             <>
               Ficou alguma dúvida? Escreva para{" "}

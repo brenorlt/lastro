@@ -1,4 +1,4 @@
-import { CalendarClock, Check, CopyX, FileUp, Sparkles, Target } from "lucide-react";
+import { CalendarClock, Check, CopyX, FileUp, Tag, Target } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Card } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
@@ -51,7 +51,7 @@ export function ExtratoScene() {
           <li key={r.d} className="bg-surface-sunken flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs sm:text-sm">
             <span className="text-ink-2 min-w-0 flex-1 truncate font-mono text-[11px] sm:text-xs">{r.d}</span>
             <span className="bg-accent-soft text-accent hidden items-center gap-1 rounded-full px-2 py-0.5 text-[11px] sm:flex">
-              <Sparkles className="size-3" aria-hidden />
+              <Tag className="size-3" aria-hidden />
               {r.c}
             </span>
             <span className="num text-ink w-20 text-right">{r.v}</span>

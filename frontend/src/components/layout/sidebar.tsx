@@ -52,7 +52,7 @@ export function Sidebar() {
     <nav aria-label="Navegação principal" className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
       {NAV_GROUPS.map((group) => (
         <div key={group.label} className="space-y-0.5">
-          <p className={cn("px-2.5 pb-1.5 text-2xs font-medium uppercase tracking-[0.08em] text-ink-3", collapsed && "sr-only")}>
+          <p className={cn("px-2.5 pb-1.5 text-xs font-medium text-ink-3", collapsed && "sr-only")}>
             {group.label}
           </p>
           {group.items.map((item) => (

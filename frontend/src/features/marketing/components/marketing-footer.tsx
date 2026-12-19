@@ -52,7 +52,7 @@ export function MarketingFooter() {
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title}>
-              <h3 className="text-ink-3 text-xs font-medium tracking-[0.1em] uppercase">{c.title}</h3>
+              <h3 className="text-ink-3 text-sm font-medium">{c.title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l.label}>

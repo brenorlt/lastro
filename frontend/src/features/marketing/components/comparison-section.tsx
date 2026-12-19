@@ -59,7 +59,7 @@ export function ComparisonSection() {
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="Por que o Lastro"
-          title="A planilha dá trabalho. O app do banco só vê um banco."
+          title="A planilha dá trabalho. O app do banco só vê um banco"
           description="O Lastro junta o que nenhum dos dois junta — e mantém atualizado sem você virar contador."
         />
 

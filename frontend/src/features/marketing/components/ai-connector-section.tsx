@@ -83,15 +83,6 @@ export function AiConnectorSection() {
           data-inverse-panel
           className="bg-surface-inverse on-inverse relative isolate overflow-hidden rounded-2xl p-6 sm:p-10 lg:p-14"
         >
-          {/* Brilho só com lima a 18%. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-40 -right-32 -z-10 size-[520px] rounded-full blur-3xl"
-            style={{
-              background:
-                "radial-gradient(closest-side, color-mix(in oklab, var(--action) 18%, transparent), transparent)",
-            }}
-          />
 
           <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
             <div>
@@ -103,7 +94,7 @@ export function AiConnectorSection() {
                 title={
                   <>
                     Seu dinheiro, numa conversa.
-                    <span className="text-ink-2-on-inverse block italic">No Claude ou no Codex.</span>
+                    <span className="text-ink-2-on-inverse block">No Claude ou no Codex</span>
                   </>
                 }
                 description="Conecte o Lastro ao assistente de IA que você já usa e pergunte, lance gastos ou acompanhe metas sem abrir o app. A resposta vem dos seus números, não de palpites."
@@ -121,7 +112,7 @@ export function AiConnectorSection() {
               </ul>
 
               <div className="reveal mt-8">
-                <p className="text-ink-2-on-inverse text-2xs font-medium tracking-[0.12em] uppercase">Funciona com</p>
+                <p className="text-ink-2-on-inverse text-xs font-medium">Funciona com</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {AI_CLIENTS.map((c) => (
                     <li key={c.name} className="ring-line-on-inverse rounded-full px-3.5 py-2 text-sm ring-1">

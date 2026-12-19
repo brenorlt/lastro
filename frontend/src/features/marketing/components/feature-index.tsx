@@ -92,7 +92,7 @@ function CardBody({ f, linked }: { f: FeatureLink; linked: boolean }) {
 export function FeatureIndex() {
   return (
     <div className="mt-16">
-      <h3 id="recursos-titulo" className="text-ink-3 text-center text-xs font-medium tracking-[0.16em] uppercase">
+      <h3 id="recursos-titulo" className="text-ink-3 text-center text-sm font-medium">
         Todos os recursos
       </h3>
       <ul aria-labelledby="recursos-titulo" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -10,7 +10,7 @@ export function TestimonialsSection() {
   return (
     <section data-section="depoimentos" className="defer-render py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHeading eyebrow="Quem usa" title="O que dizem as pessoas que usam o Lastro." />
+        <SectionHeading eyebrow="Quem usa" title="O que dizem as pessoas que usam o Lastro" />
         <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {TESTIMONIALS.map((t) => (
             <li key={`${t.name}-${t.quote.slice(0, 24)}`} className="reveal">

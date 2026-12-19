@@ -26,7 +26,7 @@ export function SectionHeading({
     <div className={cn("reveal max-w-2xl", align === "center" && "mx-auto text-center", className)}>
       <p
         className={cn(
-          "text-xs font-medium tracking-[0.16em] uppercase",
+          "text-sm font-medium",
           inverse ? "text-ink-2-on-inverse" : "text-ink-3",
         )}
       >

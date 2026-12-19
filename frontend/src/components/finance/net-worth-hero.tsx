@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "@/lib/cn";
 import { formatCurrency, toNumber, type MoneyInput } from "@/lib/format";
 import { Amount, Delta } from "./amount";
@@ -25,10 +26,12 @@ export function NetWorthHero({ netWorth, assets, liabilities, change, periodLabe
   const l = toNumber(liabilities);
   const freeShare = a > 0 ? Math.max(0, Math.min(1, (a - l) / a)) : 0;
   const pct = Math.round(freeShare * 100);
+  // Pode haver mais de um na mesma página (a landing tem a prévia e a calculadora).
+  const labelId = useId();
 
   return (
-    <section aria-labelledby="net-worth-label" className={cn("relative", className)}>
-      <p id="net-worth-label" className="text-xs font-medium uppercase tracking-[0.14em] text-ink-3">
+    <section aria-labelledby={labelId} className={cn("relative", className)}>
+      <p id={labelId} className="text-sm font-medium text-ink-3">
         Patrimônio líquido
       </p>
       <Amount

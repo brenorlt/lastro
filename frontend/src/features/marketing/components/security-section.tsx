@@ -16,7 +16,7 @@ export function SecuritySection() {
             <SectionHeading
               align="left"
               eyebrow="Segurança e privacidade"
-              title="Seu banco continua só seu."
+              title="Seu banco continua só seu"
               description="O Lastro nunca pede a senha do banco nem se conecta à sua conta. Você decide o que entra, e a gente cuida de como isso é guardado, acessado e, quando você quiser, apagado."
             />
             <div className="reveal bg-positive-soft text-ink mt-8 flex items-start gap-3 rounded-xl p-4 text-sm">

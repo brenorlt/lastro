@@ -430,38 +430,6 @@
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
-/* Cartões flutuando em volta da prévia do produto. */
-@keyframes float-y {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-.float-slow {
-  animation: float-y 6s var(--ease-in-out) infinite;
-}
-.float-slower {
-  animation: float-y 8s var(--ease-in-out) infinite;
-  animation-delay: -3s;
-}
-
-/* Brilho que passa pelo botão principal: chama o olho sem piscar. */
-@keyframes sheen {
-  0%, 70% { transform: translateX(-120%) skewX(-20deg); }
-  100% { transform: translateX(220%) skewX(-20deg); }
-}
-.cta-sheen {
-  position: relative;
-  overflow: hidden;
-}
-.cta-sheen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent);
-  animation: sheen 4.5s var(--ease-out) infinite;
-  pointer-events: none;
-}
-
 /* Conversa de exemplo da seção de IA: três cenas empilhadas na mesma célula do grid (altura
    estável) que se revezam a cada 6 s, só com CSS. Com movimento reduzido, fica a primeira parada. */
 .ai-scene:not(:first-child) {

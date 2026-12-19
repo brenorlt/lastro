@@ -79,7 +79,7 @@ function PlanCard({ plan }: { plan: Plan }) {
           className={cn(
             buttonVariants({ size: "lg", variant: inv ? "primary" : "secondary" }),
             "w-full",
-            inv && "cta-sheen h-14 text-base",
+            inv && "h-14 text-base",
           )}
         >
           {isFree ? "Criar conta grátis" : SIGNUP_CTA} <ArrowRight aria-hidden />
@@ -96,16 +96,12 @@ export function PricingSection() {
       data-section="planos"
       className="defer-render relative scroll-mt-20 overflow-hidden py-20 sm:py-28"
     >
-      <div
-        aria-hidden
-        className="bg-accent/10 pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-      />
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="Preço"
           title={
             <>
-              Comece grátis. <span className="text-ink-2 italic">Assine quando quiser tudo.</span>
+              Comece grátis. <span className="text-ink-2">Assine quando quiser tudo</span>
             </>
           }
           description={`Todo cadastro começa com ${TRIAL_DAYS} dias de tudo liberado, sem cartão. Se você não assinar, a conta continua no Grátis, com seus dados guardados. Sem fidelidade.`}

@@ -8,7 +8,7 @@ export function BankStrip() {
   const row = [...STRIP_BANKS, ...STRIP_BANKS];
   return (
     <section data-section="bancos" aria-labelledby="bancos-titulo" className="border-line border-y py-10">
-      <p id="bancos-titulo" className="text-ink-3 px-5 text-center text-xs font-medium tracking-[0.16em] uppercase">
+      <p id="bancos-titulo" className="text-ink-3 px-5 text-center text-sm font-medium">
         Importe o extrato OFX ou CSV de qualquer banco
       </p>
       <div className="marquee mt-7 overflow-hidden">

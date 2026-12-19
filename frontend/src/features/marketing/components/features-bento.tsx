@@ -1,4 +1,4 @@
-import { Check, FileUp, Sparkles } from "lucide-react";
+import { Check, FileUp, Tag } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { FeatureIndex } from "./feature-index";
@@ -11,7 +11,7 @@ function PatrimonyVisual() {
   return (
     <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-end">
       <div>
-        <p className="text-ink-3 text-2xs tracking-[0.14em] uppercase">Patrimônio líquido</p>
+        <p className="text-ink-3 text-xs">Patrimônio líquido</p>
         <p className="font-display num text-ink mt-1 text-4xl tracking-tight sm:text-5xl">
           <span className="text-ink-3 mr-1 align-[0.5em] font-sans text-base">R$</span>228.750
           <span className="text-ink-3 text-2xl">,42</span>
@@ -59,7 +59,7 @@ function ImportVisual() {
         <div key={r.d} className="bg-surface-sunken flex items-center gap-2 rounded-lg px-3 py-2 text-xs">
           <span className="text-ink-2 min-w-0 flex-1 truncate font-mono text-[11px]">{r.d}</span>
           <span className="bg-accent-soft text-accent flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
-            <Sparkles className="size-3" />
+            <Tag className="size-3" />
             {r.c}
           </span>
           <span className="num text-ink w-16 text-right">{r.v}</span>
@@ -258,7 +258,7 @@ export function FeaturesBento() {
           eyebrow="O produto"
           title={
             <>
-              Tudo o que o seu dinheiro faz. <span className="text-ink-2 italic">Numa tela só.</span>
+              Tudo o que o seu dinheiro faz. <span className="text-ink-2">Numa tela só</span>
             </>
           }
           description="Não é mais um app que mostra números soltos. Cada parte conversa com a outra: o gasto no cartão mexe no orçamento, que mexe na meta, que mexe no patrimônio."
@@ -274,7 +274,7 @@ export function FeaturesBento() {
                 t.className,
               )}
             >
-              <span className="text-ink-3 text-2xs font-medium tracking-[0.14em] uppercase">{t.eyebrow}</span>
+              <span className="text-ink-3 text-xs font-medium">{t.eyebrow}</span>
               <h3 className="text-ink mt-2 text-lg leading-snug font-semibold tracking-tight">{t.title}</h3>
               <p className="text-ink-2 mt-2 text-sm">{t.description}</p>
               <div className="mt-auto">{t.visual}</div>

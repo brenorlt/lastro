@@ -18,10 +18,10 @@ export function ProblemSection() {
     <section id="problema" data-section="problema" className="defer-render scroll-mt-20 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="reveal mx-auto max-w-3xl text-center">
-          <p className="text-ink-3 text-xs font-medium tracking-[0.16em] uppercase">Soa familiar?</p>
+          <p className="text-ink-3 text-sm font-medium">Soa familiar?</p>
           <h2 className="font-display text-ink mt-3 text-3xl leading-[1.1] tracking-[-0.02em] sm:text-[2.75rem]">
             O salário cai, os boletos chegam e no dia 20 fica a pergunta:{" "}
-            <span className="text-ink-2 italic">para onde foi o dinheiro?</span>
+            <span className="text-ink-2">para onde foi o dinheiro?</span>
           </h2>
           <p className="text-ink-2 mt-5 sm:text-lg">
             Não é falta de disciplina. É falta de uma visão que junte tudo. Se você já pensou alguma destas, o Lastro
@@ -38,7 +38,7 @@ export function ProblemSection() {
               <blockquote className="font-display text-ink text-xl leading-snug tracking-[-0.01em]">
                 “{t.quote}”
               </blockquote>
-              <span className="text-ink-3 text-2xs font-medium tracking-[0.12em] uppercase">{t.tag}</span>
+              <span className="text-ink-3 text-xs font-medium">{t.tag}</span>
             </li>
           ))}
         </ul>

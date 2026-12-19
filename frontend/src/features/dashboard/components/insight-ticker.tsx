@@ -13,26 +13,11 @@ export const TICKER_INTERVAL_MS = 7000;
 const CURRENCY_ICONS: Record<string, typeof Sparkles> = { USD: DollarSign, EUR: Euro, BTC: Bitcoin };
 const TREND_ICONS = { up: TrendingUp, down: TrendingDown, flat: Minus };
 
-/** Cor por tom: fundo em degradê, faixa lateral, ícone e número de destaque. */
+/** Cor por tom: só o número de destaque carrega o sentido (subiu, caiu); o card fica neutro. */
 const toneStyles = {
-  neutral: {
-    gradient: "from-accent-soft",
-    stripe: "bg-accent",
-    icon: "bg-accent-soft text-accent ring-accent/20",
-    text: "text-ink",
-  },
-  positive: {
-    gradient: "from-positive-soft",
-    stripe: "bg-positive",
-    icon: "bg-positive-soft text-positive ring-positive/25",
-    text: "text-positive",
-  },
-  warning: {
-    gradient: "from-warning-soft",
-    stripe: "bg-warning",
-    icon: "bg-warning-soft text-warning ring-warning/25",
-    text: "text-warning",
-  },
+  neutral: { text: "text-ink" },
+  positive: { text: "text-positive" },
+  warning: { text: "text-warning" },
 };
 
 const HEADLINE_TREND = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus };
@@ -67,14 +52,13 @@ function InsightTile({ item, style }: { item: TickerItem; style?: CSSProperties 
   return (
     <li
       style={style}
-      className={cn("relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-linear-to-b to-surface to-70% p-3.5 shadow-xs ring-1 ring-line sm:p-4", tone.gradient)}
+      className="relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-surface p-3.5 shadow-xs ring-1 ring-line sm:p-4"
     >
-      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-0.5", tone.stripe)} />
       <div className="flex items-center gap-2">
-        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md ring-1 ring-inset", tone.icon)}>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-surface-sunken text-ink-3 ring-1 ring-inset ring-line">
           {createElement(iconFor(item), { className: "size-3.5", strokeWidth: 2, "aria-hidden": true })}
         </span>
-        <span className="truncate text-2xs font-semibold uppercase tracking-wider text-ink-3">
+        <span className="truncate text-xs font-medium text-ink-3">
           {item.source === "market" ? (headline?.label ?? "Mercado") : "Seu mês"}
         </span>
       </div>
@@ -82,7 +66,7 @@ function InsightTile({ item, style }: { item: TickerItem; style?: CSSProperties 
         <p aria-hidden className={cn("num mt-3 flex items-center gap-1 text-2xl font-semibold leading-none tracking-tight", tone.text)}>
           {TrendIcon && <TrendIcon className="size-5" strokeWidth={2.25} />}
           {headline.value}
-          {item.source === "personal" && <span className="ml-1 text-2xs font-medium uppercase tracking-wider text-ink-3">{headline.label}</span>}
+          {item.source === "personal" && <span className="ml-1 text-xs font-medium text-ink-3">{headline.label}</span>}
         </p>
       )}
       <p className="mt-2 line-clamp-3 text-xs text-ink-2 sm:text-sm [&_strong]:font-semibold [&_strong]:text-ink [&_strong]:num">
@@ -166,7 +150,7 @@ export function InsightTicker({
           <div className="flex items-center gap-2">
             <div aria-hidden className="hidden items-center gap-1 xs:flex">
               {Array.from({ length: pages }, (_, i) => (
-                <span key={i} className={cn("relative h-1 overflow-hidden rounded-full bg-line-strong transition-all duration-300", i === current ? "w-6" : "w-1.5")}>
+                <span key={i} className={cn("relative h-1 overflow-hidden rounded-full bg-line-strong", i === current ? "w-6" : "w-1.5")}>
                   {i === current && (
                     <span
                       key={`p:${current}`}
