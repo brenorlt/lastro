@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { markFunnelMember } from "@/lib/analytics/funnel";
 import type { AuthPayload, User } from "@/types/auth";
 import type { BillingStatus } from "@/types/billing";
 
@@ -26,14 +27,17 @@ export const useAuthStore = create<AuthState>()((set) => ({
   expiresAt: null,
   billing: null,
   billingAt: null,
-  setSession: ({ accessToken, expiresIn, user, billing }) =>
+  setSession: ({ accessToken, expiresIn, user, billing }) => {
+    // Quem já tem conta deixa de contar como visita nova no funil do painel admin.
+    if (typeof window !== "undefined") markFunnelMember();
     set({
       accessToken,
       user,
       expiresAt: Date.now() + expiresIn * 1000,
       status: "authenticated",
       ...(billing ? { billing, billingAt: Date.now() } : {}),
-    }),
+    });
+  },
   setUser: (user) => set({ user }),
   setStatus: (status) => set({ status }),
   clear: () =>

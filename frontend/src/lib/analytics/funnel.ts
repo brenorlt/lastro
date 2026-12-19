@@ -10,7 +10,12 @@ export type FunnelEventName = "LANDING_VIEW" | "SIGNUP_VIEW" | "SIGNUP_START" | 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 const SOURCE_KEY = "lastro_funnel_source";
 const SENT_KEY_PREFIX = "lastro_funnel_sent:";
+const MEMBER_KEY = "lastro_funnel_member";
 export const DIRECT_SOURCE = "direto";
+
+/** Passos que medem quem ainda não tem conta. O cadastro concluído (SIGNUP) conta sempre. */
+const PROSPECT_STEPS: ReadonlySet<FunnelEventName> = new Set(["LANDING_VIEW", "SIGNUP_VIEW", "SIGNUP_START"]);
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp/i;
 
 function session(): Storage | null {
   try {
@@ -45,9 +50,33 @@ export function funnelSource(): string {
   return value;
 }
 
+/**
+ * Marca este navegador como de alguém que já tem conta (chamado ao abrir uma sessão). Daí em diante
+ * as visitas dele à landing e ao cadastro não contam: o dono entrando pelo site para ir ao painel,
+ * ou um usuário voltando, não são gente nova chegando. Fica só a marca, sem id de ninguém.
+ */
+export function markFunnelMember() {
+  try {
+    window.localStorage.setItem(MEMBER_KEY, "1");
+  } catch {
+    // Sem localStorage: a visita segue contando.
+  }
+}
+
+/** Quem não é visitante novo: navegador com conta, robô que roda JS ou navegador automatizado. */
+function isNotProspect(): boolean {
+  if (navigator.webdriver || BOT_UA.test(navigator.userAgent)) return true;
+  try {
+    return window.localStorage.getItem(MEMBER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Conta o passo uma vez por aba (recarregar a página não infla o número). Falhas são ignoradas. */
 export function trackFunnel(name: FunnelEventName) {
   if (typeof window === "undefined") return;
+  if (PROSPECT_STEPS.has(name) && isNotProspect()) return;
   const storage = session();
   const sentKey = `${SENT_KEY_PREFIX}${name}`;
   if (storage?.getItem(sentKey)) return;

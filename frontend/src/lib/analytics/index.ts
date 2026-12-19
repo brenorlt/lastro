@@ -6,7 +6,7 @@
 
 import { trackFunnel } from "./funnel";
 
-export { funnelSource, trackFunnel, type FunnelEventName } from "./funnel";
+export { funnelSource, markFunnelMember, trackFunnel, type FunnelEventName } from "./funnel";
 
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || null;
 

@@ -1,10 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { NetWorthHero } from "@/components/finance/net-worth-hero";
 import { Field } from "@/components/ui/field";
 import { MoneyInput } from "@/components/ui/money-input";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { track } from "@/lib/analytics";
+import { cn } from "@/lib/cn";
 import { CALCULATOR_EXAMPLE, type CalculatorInput, netWorthFrom } from "../net-worth-calculator";
 
 const FIELDS: { key: keyof CalculatorInput; label: string; hint: string }[] = [
@@ -56,9 +60,21 @@ export function HeroNetWorthCalculator() {
         <NetWorthHero netWorth={netWorth} assets={assets} liabilities={liabilities} />
       </div>
 
-      <p className="text-ink-3 mt-5 text-xs">
-        No Lastro, esse número se refaz a cada lançamento que você registra ou importa.
-      </p>
+      {/* Depois que a pessoa põe os números dela, o próximo passo natural é acompanhar esse número. */}
+      {edited ? (
+        <div className="border-line mt-6 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-ink-2 text-sm">
+            No Lastro, esse número se refaz a cada lançamento que você registra ou importa
+          </p>
+          <Link href="/cadastro" data-cta="calculadora" className={cn(buttonVariants(), "shrink-0 rounded-full")}>
+            Acompanhar no Lastro <ArrowRight aria-hidden />
+          </Link>
+        </div>
+      ) : (
+        <p className="text-ink-3 mt-5 text-xs">
+          No Lastro, esse número se refaz a cada lançamento que você registra ou importa.
+        </p>
+      )}
     </div>
   );
 }

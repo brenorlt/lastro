@@ -33,6 +33,7 @@ describe("HeroNetWorthCalculator", () => {
     render(<HeroNetWorthCalculator />);
     expect(screen.getByText("Valores de exemplo. Troque pelos seus números")).toBeInTheDocument();
     expect(netWorthText()).toMatch(/R\$\s43\.550,00/);
+    expect(screen.queryByRole("link", { name: /Acompanhar no Lastro/ })).not.toBeInTheDocument();
   });
 
   it("refaz a conta com os números digitados e registra o uso uma vez, sem valores", async () => {
@@ -47,5 +48,6 @@ describe("HeroNetWorthCalculator", () => {
     expect(screen.getByText("Nada do que você digita sai do seu navegador")).toBeInTheDocument();
     expect(track).toHaveBeenCalledTimes(1);
     expect(track).toHaveBeenCalledWith("calculator_use", { section: "hero" });
+    expect(screen.getByRole("link", { name: /Acompanhar no Lastro/ })).toHaveAttribute("href", "/cadastro");
   });
 });

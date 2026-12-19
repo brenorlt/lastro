@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { funnelSource, trackFunnel } from "../funnel";
+import { funnelSource, markFunnelMember, trackFunnel } from "../funnel";
 
 function setReferrer(value: string) {
   Object.defineProperty(document, "referrer", { value, configurable: true });
@@ -10,6 +10,7 @@ describe("funil anônimo", () => {
 
   beforeEach(() => {
     window.sessionStorage.clear();
+    window.localStorage.clear();
     window.history.replaceState(null, "", "/");
     setReferrer("");
     vi.stubGlobal("fetch", fetchMock);
@@ -45,5 +46,23 @@ describe("funil anônimo", () => {
 
     trackFunnel("SIGNUP_VIEW");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("não conta visitas de quem já tem conta, mas conta o cadastro concluído", () => {
+    markFunnelMember();
+    trackFunnel("LANDING_VIEW");
+    trackFunnel("SIGNUP_VIEW");
+    trackFunnel("SIGNUP_START");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    trackFunnel("SIGNUP");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("não conta robôs que rodam JavaScript", () => {
+    const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (compatible; Googlebot/2.1)");
+    trackFunnel("LANDING_VIEW");
+    expect(fetchMock).not.toHaveBeenCalled();
+    ua.mockRestore();
   });
 });
