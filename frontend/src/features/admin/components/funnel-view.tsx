@@ -18,7 +18,6 @@ import {
   type FunnelUser,
   type FunnelWindow,
 } from "@/types/admin";
-import { AdminMcp } from "./admin-mcp";
 import { useAdminFunnel } from "../api";
 
 const WINDOWS: FunnelWindow[] = [7, 30, 90];
@@ -265,7 +264,6 @@ export function FunnelView() {
         </Tabs>
       </div>
 
-      <AdminMcp />
       {funnel.isPending ? (
         <div className="space-y-6">
           <Skeleton className="h-96 w-full" />
