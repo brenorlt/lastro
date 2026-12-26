@@ -465,7 +465,7 @@ export class AppOAuthService {
 
   async listConnections(userId: string) {
     const rows = await this.prisma.appConnection.findMany({
-      where: { userId, revokedAt: null },
+      where: { userId, revokedAt: null, scope: APP_SCOPE },
       include: { client: { select: { name: true } } },
       orderBy: { createdAt: 'desc' },
     });
